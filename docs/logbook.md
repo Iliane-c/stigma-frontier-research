@@ -134,3 +134,34 @@ drifts along the family) instead of creating new Schmidt values. A sharper bound
 use the distance to the *nearest* rank-2 state, not to $\varphi(t)$. The actual rank-2 frontier
 does not depend on $N$ in this range, as expected for a per-site leakage. These observations are
 disclosed now because they bear on how H1 is measured.
+
+## 2026-12-17 (later): Distance to the whole family; correction of the previous interpretation
+
+Exploratory computation (before the freeze), same runs as the previous entry. For each sampled time
+we maximize $\lvert\langle \psi_\theta \vert \psi(t) \rangle\rvert$ over $(\theta_e, \theta_o)$
+(Nelder-Mead, started from the TDVP point and from the previous optimum) and compare three numbers.
+
+| $N$ | $t$ | $\sqrt{N}\,\Lambda$ | $\lVert\psi - \varphi\rVert$ (TDVP point) | Distance to the family | Discarded weight $\sum_{i>2}\lambda_i$ |
+|---|---|---|---|---|---|
+| 12 | 2 | 0.487 | 0.394 | 0.345 | 0.0045 |
+| 12 | 4.75 | 1.008 | 0.529 | 0.474 | 0.0215 |
+| 12 | 10 | 2.054 | 0.712 | 0.655 | 0.0706 |
+| 20 | 2 | 0.558 | 0.447 | 0.398 | 0.0046 |
+| 20 | 4.75 | 1.159 | 0.622 | 0.574 | 0.0215 |
+| 20 | 10 | 2.349 | 0.838 | 0.762 | 0.0669 |
+
+**Correction.** The previous entry suggested that the exact state mostly drifts *along* the
+family. This is wrong: the distance to the whole family is only about 10 % smaller than the distance
+to the TDVP point, so the state really leaves the family.
+
+**Better explanation: locality.** The distance is a global quantity. Leakage happens on every site,
+so the distance grows like $\sqrt{N}$. The discarded weight at the central cut only sees what happens
+near that cut. Consistently, the discarded weight is close to the *per-site* quantity $\Lambda^2$,
+without the factor $N$: at $t = 2, 4.75, 10$ for $N = 12, 16, 20$, $\sum_{i>2}\lambda_i / \Lambda^2$ lies
+between $0.20$ and $0.32$, with a weak increase with $N$, and the discarded weight itself is the same
+for $N = 12, 16, 20$ at equal time.
+
+**Consequence for the theory.** The rigorous bound $\sum_{i>2}\lambda_i \le N\Lambda^2$ is loose
+by a factor of order $N$. The natural target is a local version, $\sum_{i>2}\lambda_i \le C\,\Lambda^2$
+with $C$ independent of $N$, to be proved with a Lieb-Robinson argument (only the leakage inside the
+light cone of the cut matters). Added to the research plan as conjecture C1.

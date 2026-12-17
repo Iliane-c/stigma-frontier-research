@@ -137,6 +137,16 @@ stays accurate. Combined with the Fannes-Audenaert inequality, the same distance
 $\lvert S(t) - S_\varphi(t) \rvert$ as long as $\sqrt{N}\,\Lambda(t) < 1$. The proof must be
 written out in full and checked numerically (phase 1, step 2).
 
+**Conjecture C1 (local bound).** Pilot runs (logbook, 2026-12-17) show that the bound above is
+loose by a factor of order $N$: the central cut only sees the leakage near it. We conjecture
+
+```math
+\sum_{i > 2} \lambda_i(t) \;\le\; C\, \Lambda(t)^2 ,
+```
+
+with $C$ independent of $N$, and will try to prove it with a Lieb-Robinson argument. In the pilot
+runs, the ratio of the two sides lies between $0.20$ and $0.32$ for $N = 12, 16, 20$ at $t = 2, 4.75, 10$ (a full time scan is still to do).
+
 ### 4.2 Arithmetic nonlocal magic of an exact scar
 
 The PXP ring of $N = 2L$ sites has a stabilizer eigenstate made of antipodal Bell pairs (Dooley
