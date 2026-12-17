@@ -16,7 +16,7 @@ equation onto the tangent space (McLachlan's principle):
 i.e.  G θ̇ = b,  G_ij = Re <∂_i ψ_⊥|∂_j ψ_⊥>,  b_j = Im <∂_j ψ_⊥| H ψ>.
 At the Néel point ∂_o ψ = 0 (exciting an odd site requires both even neighbours in the ground
 state), so G is singular and we solve by least squares. The residual r of this projection is
-the "leakage" out of the family. Derivatives are central finite differences: slow but transparent.
+the "leakage" out of the family (method `leakage`). Derivatives are central finite differences: slow but transparent.
 """
 import numpy as np
 import exact
@@ -65,13 +65,18 @@ class Chi2Family:
         b = np.array([np.imag(a.conj() @ Hpsi) for a in T])
         return np.linalg.lstsq(G, b, rcond=1e-10)[0]
 
-    def leakage_rate(self, th):
-        """γ² / N = || -i(H - E)ψ - Σ_j θ̇_j ∂_j ψ_⊥ ||² / N : what the family cannot follow."""
-        psi, T, Hpsi, E = self._projected(th)
-        v = self.velocity(th)
-        r = -1j * (Hpsi - E * psi) - (v[0] * T[0] + v[1] * T[1])
-        return float(np.real(r.conj() @ r)) / self.N
+    def leakage(self, th):
+        """Leakage rate γ = || Σ_j θ̇_j ∂_j ψ + i H ψ || / √N  (research plan v2.0, section 3.1).
 
+        This is the literature convention (a norm, not squared), per site. It is the part of the
+        Schrödinger velocity that the family cannot follow. On this family ⟨ψ|∂_j ψ⟩ = 0 and
+        ⟨H⟩ = 0, so this residual equals the McLachlan residual minimized by `velocity`.
+        """
+        psi = self.state(th)
+        d = self.tangent(th)
+        v = self.velocity(th)
+        r = v[0] * d[0] + v[1] * d[1] + 1j * (self.H @ psi)
+        return float(np.linalg.norm(r)) / np.sqrt(self.N)
 
 def rk4(f, y0, dt, n):
     """Fixed-step fourth-order Runge-Kutta integrator."""

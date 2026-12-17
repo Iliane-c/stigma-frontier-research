@@ -94,3 +94,43 @@ grow.
 - The arithmetic nonlocal-magic result (Ivanov-Motrunich scar, flat spectrum of Lucas rank) is kept
   as an exact result but demoted: it is below 1 bit per cut and does not grow with $N$.
 - `docs/research_plan.md` v1.0 is superseded by v2.0 (draft, 2026-12-17).
+
+## 2026-12-17: Leakage in the new convention; numerical check of the bound
+
+Code: `reference_python/chi2.py` (method `leakage`, replacing `leakage_rate`),
+`reference_python/check_leakage_bound.py`, tests in `reference_python/test_leakage.py` (pass).
+Data: `results/leakage_bound.npz`. Open chain, central cut, orbit from Néel, $t \le 10$,
+RK4 step $0.01$, $N = 12, 16, 20$.
+
+Convention of plan v2.0: $\gamma = \lVert \dot\varphi + iH\varphi \rVert / \sqrt{N}$ and
+$\Lambda(t) = \int_0^t \gamma$. The exact evolution starts from $\varphi(0)$ itself (the Néel
+point of the family carries a global phase $(-i)^{N/2}$ that the bound requires to match).
+
+| | $N = 12$ | $N = 16$ | $N = 20$ |
+|---|---|---|---|
+| $\Lambda(4.75)$ | 0.291 | 0.272 | 0.259 |
+| Mean $\gamma$ over $[0, 4.75]$ | 0.061 | 0.057 | 0.055 |
+| $\lVert\psi - \varphi\rVert$ at $t = 4.75$ | 0.529 | 0.579 | 0.622 |
+| Bound $\sqrt{N}\,\Lambda$ at $t = 4.75$ | 1.008 | 1.089 | 1.159 |
+
+**Both bounds hold at every sampled time** for all three sizes (largest excess at round-off level).
+
+**How tight they are.**
+
+- The distance bound is almost saturated at short times: $\lVert\psi - \varphi\rVert / (\sqrt{N}\Lambda)$
+  lies between $0.92$ and $0.99$ for $t \le 1$, and between $0.35$ and $0.99$ over $[0, 10]$.
+- The discarded-weight bound is loose: $\sum_{i>2} \lambda_i$ never exceeds $2\,\%$ of $N\Lambda^2$.
+  Guaranteed and actual times at which two Schmidt values stop sufficing, identical for the three sizes:
+
+| $\varepsilon$ | Guaranteed by $N\Lambda^2 \le \varepsilon$ | Actual |
+|---|---|---|
+| $10^{-4}$ | 0.30 to 0.35 | 1.45 |
+| $10^{-3}$ | 0.50 | 1.75 |
+| $10^{-2}$ | 0.75 to 0.80 | 4.05 |
+
+**What it says (exploratory, before the freeze).** Leakage controls the distance to the orbit
+almost exactly at short times, but most of that distance stays among rank-2 states (the exact state
+drifts along the family) instead of creating new Schmidt values. A sharper bound must therefore
+use the distance to the *nearest* rank-2 state, not to $\varphi(t)$. The actual rank-2 frontier
+does not depend on $N$ in this range, as expected for a per-site leakage. These observations are
+disclosed now because they bear on how H1 is measured.
