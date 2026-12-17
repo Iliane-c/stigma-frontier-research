@@ -16,10 +16,12 @@ equation onto the tangent space (McLachlan's principle):
 i.e.  G θ̇ = b,  G_ij = Re <∂_i ψ_⊥|∂_j ψ_⊥>,  b_j = Im <∂_j ψ_⊥| H ψ>.
 At the Néel point ∂_o ψ = 0 (exciting an odd site requires both even neighbours in the ground
 state), so G is singular and we solve by least squares. The residual r of this projection is
-the "leakage" out of the family (method `leakage`). Derivatives are central finite differences: slow but transparent.
+the "leakage" out of the family (method `leakage`).
+Derivatives are central finite differences: slow but transparent.
 """
-import numpy as np
+
 import exact
+import numpy as np
 
 
 class Chi2Family:
@@ -35,8 +37,12 @@ class Chi2Family:
     def state(self, th):
         """Normalized vector ψ(θ_e, θ_o) in the constrained basis."""
         te, to = th
-        amp = (np.cos(te) ** self.n0e * (-1j * np.sin(te)) ** self.n1e
-               * np.cos(to) ** self.n0o * (-1j * np.sin(to)) ** self.n1o)
+        amp = (
+            np.cos(te) ** self.n0e
+            * (-1j * np.sin(te)) ** self.n1e
+            * np.cos(to) ** self.n0o
+            * (-1j * np.sin(to)) ** self.n1o
+        )
         return amp / np.linalg.norm(amp)
 
     def energy(self, th):
@@ -47,8 +53,10 @@ class Chi2Family:
         """Derivatives ∂_e ψ and ∂_o ψ by central differences."""
         out = []
         for i in range(2):
-            dp = np.array(th, float); dm = np.array(th, float)
-            dp[i] += h; dm[i] -= h
+            dp = np.array(th, float)
+            dm = np.array(th, float)
+            dp[i] += h
+            dm[i] -= h
             out.append((self.state(dp) - self.state(dm)) / (2 * h))
         return out
 
@@ -78,12 +86,16 @@ class Chi2Family:
         r = v[0] * d[0] + v[1] * d[1] + 1j * (self.H @ psi)
         return float(np.linalg.norm(r)) / np.sqrt(self.N)
 
+
 def rk4(f, y0, dt, n):
     """Fixed-step fourth-order Runge-Kutta integrator."""
     ys = [np.array(y0, float)]
     for _ in range(n):
         y = ys[-1]
-        k1 = f(y); k2 = f(y + dt / 2 * k1); k3 = f(y + dt / 2 * k2); k4 = f(y + dt * k3)
+        k1 = f(y)
+        k2 = f(y + dt / 2 * k1)
+        k3 = f(y + dt / 2 * k2)
+        k4 = f(y + dt * k3)
         ys.append(y + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4))
     return np.array(ys)
 

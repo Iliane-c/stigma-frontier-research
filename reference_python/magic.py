@@ -4,6 +4,7 @@ Magic measures for the exact reference.
 1. nonlocal magic in trace distance, from the Schmidt spectrum alone;
 2. exact stabilizer Rényi entropy M_2 (SRE), for small systems.
 """
+
 import numpy as np
 
 
@@ -54,7 +55,7 @@ def sre2(psi_full):
     total = 0.0
     for x in range(D):
         expv = np.abs(fwht(psi_full[s ^ x].conj() * psi_full))
-        total += (expv ** 4).sum()
+        total += (expv**4).sum()
     return float(-np.log2(total / D))
 
 

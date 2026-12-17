@@ -10,9 +10,10 @@ For each size N and each initial state (Néel, polarized) we record versus time:
 
 Usage: python study_exact.py   (writes exact_study.npz)
 """
-import numpy as np
+
 import exact
 import magic
+import numpy as np
 
 SIZES = (12, 14, 16, 18, 20, 22)
 T_MAX, N_T = 20.0, 401

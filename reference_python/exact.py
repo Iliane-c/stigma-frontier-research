@@ -8,12 +8,13 @@ Ho et al. (2019) write Ω Σ P S^x P with S^x = X/2: their times are twice ours.
 We work in the basis of configurations with no two adjacent 1s (the "constrained basis").
 A basis state is an integer whose bit j is the occupation of site j (1 = Rydberg).
 """
+
 import numpy as np
 import scipy.sparse as sp
 from scipy.sparse.linalg import expm_multiply
 
-
 # ----------------------------------------------------------------------------- basis
+
 
 def is_allowed(s, N, pbc):
     """True if configuration s has no two adjacent 1s."""
@@ -32,6 +33,7 @@ def basis(N, pbc=False):
 
 
 # ----------------------------------------------------------------------- Hamiltonian
+
 
 def hamiltonian(N, pbc=False):
     """H = Σ_j P X P as a sparse matrix in the constrained basis.
@@ -54,6 +56,7 @@ def hamiltonian(N, pbc=False):
 
 # -------------------------------------------------------------------- initial states
 
+
 def neel(N, states_index):
     """Néel state |1010...>: even sites excited (site 0 = bit 0)."""
     s = sum(1 << j for j in range(0, N, 2))
@@ -71,13 +74,15 @@ def polarized(N, states_index):
 
 # ------------------------------------------------------------------------- dynamics
 
+
 def evolve(H, psi0, times):
     """States exp(-iHt)|ψ0> on a regular time grid; array of shape (n_times, D)."""
     times = np.asarray(times)
     dt = times[1] - times[0]
     assert np.allclose(np.diff(times), dt), "regular time grid expected"
-    return expm_multiply(-1j * H, psi0, start=times[0], stop=times[-1],
-                         num=len(times), endpoint=True)
+    return expm_multiply(
+        -1j * H, psi0, start=times[0], stop=times[-1], num=len(times), endpoint=True
+    )
 
 
 def fidelity(psi0, psis):
@@ -86,6 +91,7 @@ def fidelity(psi0, psis):
 
 
 # -------------------------------------------------------------------------- Schmidt
+
 
 def cut_maps(states, N, L):
     """For the cut between sites L-1 and L: left and right indices of every basis state.

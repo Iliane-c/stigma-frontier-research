@@ -32,6 +32,7 @@ stigma-frontier-research/
 ├── results/                # figures and data produced by the scripts
 └── docs/
     ├── research_plan.md    # research question, hypotheses, protocol (frozen once approved)
+    ├── state_of_the_art.md # everything the project builds on, with references
     ├── logbook.md          # results, failures, decisions, dated
     └── specs/              # software design
 ```

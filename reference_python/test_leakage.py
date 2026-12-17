@@ -1,6 +1,7 @@
 """Tests for the leakage of the χ = 2 family. Run with: python test_leakage.py"""
-import numpy as np
+
 import exact
+import numpy as np
 from chi2 import Chi2Family, rk4
 
 
@@ -9,7 +10,10 @@ def test_velocity_minimizes_residual():
     fam = Chi2Family(10, pbc=False)
     th = np.array([1.2, 0.4])
     psi, d, v = fam.state(th), fam.tangent(th), fam.velocity(th)
-    res = lambda w: np.linalg.norm(w[0] * d[0] + w[1] * d[1] + 1j * (fam.H @ psi))
+
+    def res(w):
+        return np.linalg.norm(w[0] * d[0] + w[1] * d[1] + 1j * (fam.H @ psi))
+
     best = res(v)
     assert abs(best / np.sqrt(fam.N) - fam.leakage(th)) < 1e-12
     for dv in ([1e-3, 0], [0, 1e-3], [-1e-3, 1e-3]):
