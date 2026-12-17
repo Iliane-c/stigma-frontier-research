@@ -1,9 +1,10 @@
 # STIGMA: numerical code
 
-Research question (frozen version in `docs/research_plan.md`): for quantum many-body scar
-dynamics of the PXP model from the Néel state, do hybrid Clifford + MPS methods (CA-TDVP)
-simulate reliably for longer than standard TDVP at equal computational cost, and which
-magic measure predicts the gain?
+**Research question** (current draft in `docs/research_plan.md`). When the classical dynamics
+obtained by projecting quantum dynamics onto weakly entangled states is stable (zero Lyapunov
+exponent), does leakage off the variational manifold replace chaos as the driver of complexity
+growth, and does it set the frontier of classical simulability? We study this question for the
+quantum many-body scars of the PXP model.
 
 The software architecture is described in `docs/specs/2026-12-10-numerical-architecture-design.md`.
 
@@ -13,7 +14,7 @@ The software architecture is described in `docs/specs/2026-12-10-numerical-archi
 stigma-frontier-research/
 ├── Project.toml            # Julia package (exact versions in Manifest.toml after Pkg.add)
 ├── src/                    # Julia code: one file = one building block
-│   ├── Stigma.jl         #   main module
+│   ├── Stigma.jl           #   main module
 │   ├── paulis.jl           #   Pauli strings, sums of strings          (step 2, written, not yet run)
 │   ├── pxp.jl              #   PXP as a Pauli sum, initial states      (step 2, written, not yet run)
 │   ├── exact.jl            #   constrained basis, evolution, Schmidt   (step 2, written, not yet run)
@@ -25,12 +26,12 @@ stigma-frontier-research/
 ├── test/runtests.jl        # Julia tests; reference values come from the Python code
 ├── reference_python/       # independent Python reference, already run and validated
 │   ├── exact.py            #   same role as src/exact.jl
-│   ├── magic.py            #   nonlocal magic, exact SRE (N ≤ 12)
-│   ├── chi2.py             #   χ = 2 family: orbit, leakage
-│   └── study_exact.py      #   exact dynamics study (N = 12 to 22)
+│   ├── magic.py            #   nonlocal magic, exact SRE (up to 12 sites)
+│   ├── chi2.py             #   bond-dimension-2 family: orbit, leakage
+│   └── study_exact.py      #   exact dynamics study (12 to 22 sites)
 ├── results/                # figures and data produced by the scripts
 └── docs/
-    ├── research_plan.md    # frozen research question, hypotheses, protocol
+    ├── research_plan.md    # research question, hypotheses, protocol (frozen once approved)
     ├── logbook.md          # results, failures, decisions, dated
     └── specs/              # software design
 ```
@@ -53,11 +54,17 @@ julia --project -e 'using Pkg; Pkg.test()'          # everything should pass
 
 ## Conventions
 
-H = Ω Σ_j P_{j-1} X_j P_{j+1}, P = |0⟩⟨0|, Ω = 1, ħ = 1. Ho et al. (2019) write
-Ω Σ P S^x P with S^x = X/2: their times are twice ours. In Julia, site j (1..N) is bit j-1
-of the integer configuration; in Python, site j (0..N-1) is bit j.
+The Hamiltonian is
+
+```math
+H = \Omega \sum_{j} P_{j-1}\, X_j\, P_{j+1}, \qquad P = |0\rangle\langle 0|, \qquad \Omega = 1, \quad \hbar = 1 .
+```
+
+Ho et al. (2019) write $\Omega \sum_j P\, S^x_j\, P$ with $S^x = X/2$, so their times are twice ours.
+In Julia, site $j \in \{1, \dots, N\}$ is bit $j-1$ of the integer configuration; in Python, site
+$j \in \{0, \dots, N-1\}$ is bit $j$.
 
 ## Golden rule
 
-No result counts as established until it has been obtained by two independent routes
-(Python and Julia, analytics and numerics, small-N exact and MPS).
+No result counts as established until it has been obtained by two independent routes: Python and
+Julia, analytics and numerics, or small exact systems and MPS.
