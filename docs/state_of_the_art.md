@@ -81,6 +81,13 @@ exact state and the orbit is bounded by the cumulative leakage,
 $\lVert \psi(t) - \varphi(t) \rVert \le \sqrt{N}\,\Lambda(t)$. Numerically this bound is almost
 saturated at short times (logbook, 2026-12-17).
 
+**Fluctuations around the orbit.** The decay of the revivals has been computed from the lowest-order
+quantum fluctuations around the semiclassical orbit, with the truncated Wigner method [Werman 2020].
+In a different setting, rotor/spin-wave theory separates a nonlinear collective variable from
+linearized spin waves that describe the dynamics leaking out of the collective sector, valid while
+the spin-wave population stays small [Roscilde 2023]. This is the template for our linearized
+theory of leakage.
+
 **Open for STIGMA.** No quantitative law links leakage to entanglement, magic or simulation cost.
 
 ## 4. Entanglement growth from projected classical dynamics
@@ -217,7 +224,7 @@ the dynamics.
 All references were checked against their DOI. Most papers were read through their full text.
 The following were seen only through their abstract or landing page and must be read before the
 paper is written: Turner 2021, Omiya 2025, Hallam 2019, Tirrito 2025, Shaw 2024, Calabrese 2008,
-Heller 1984. Preprints (arXiv) are not yet peer reviewed. In the reference list, entries without the full author list give the topic of the paper rather than its exact title; complete them from the DOI page before citing them in the paper.
+Heller 1984, Werman 2020, Roscilde 2023. Preprints (arXiv) are not yet peer reviewed. In the reference list, entries without the full author list give the topic of the paper rather than its exact title; complete them from the DOI page before citing them in the paper.
 
 ## References
 
@@ -266,6 +273,7 @@ Heller 1984. Preprints (arXiv) are not yet peer reviewed. In the reference list,
 - [Puri 2026] Puri, Tarabunga, Sierant, random Gaussian-augmented MPS. https://arxiv.org/abs/2609.25458
 - [Qian 2024] X. Qian et al., Augmenting density matrix renormalization group with Clifford circuits. https://doi.org/10.1103/PhysRevLett.133.190402
 - [Qian 2025] Clifford-augmented MPS for time evolution. https://doi.org/10.1103/PhysRevLett.134.150404
+- [Roscilde 2023] T. Roscilde, T. Comparin, F. Mezzacapo, Rotor/spin-wave theory for quantum spin models with U(1) symmetry. https://doi.org/10.1103/PhysRevB.108.155130
 - [Rigol 2008] M. Rigol, V. Dunjko, M. Olshanii, Thermalization and its mechanism for generic isolated quantum systems. https://doi.org/10.1038/nature06838
 - [Sarma 2026] Sarma, Haug, Preskill, Mok, universal equilibrium magic. https://arxiv.org/abs/2608.22939
 - [Schuch 2008] N. Schuch et al., Entropy scaling and simulability by matrix product states. https://doi.org/10.1103/PhysRevLett.100.030504
@@ -285,3 +293,4 @@ Heller 1984. Preprints (arXiv) are not yet peer reviewed. In the reference list,
 - [Vidal 2003] G. Vidal, Efficient classical simulation of slightly entangled quantum computations. https://doi.org/10.1103/PhysRevLett.91.147902
 - [Wei 2025] Wei, Liu, long-range nonstabilizerness and quantum dimensions. https://arxiv.org/abs/2503.04566
 - [White 2021] C. D. White, C. Cao, B. Swingle, Conformal field theories are magical. https://doi.org/10.1103/PhysRevB.103.075145
+- [Werman 2020] Y. Werman, Quantum chaos in a Rydberg atom system. https://arxiv.org/abs/2001.06110

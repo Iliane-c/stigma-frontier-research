@@ -1,14 +1,12 @@
 # STIGMA: research plan
 
-**Version 2.0, draft of 2026-12-17. Status: awaiting approval, then frozen.**
+**Version 2.0, draft of 2026-12-17 (restructured the same day). Status: awaiting approval, then frozen.**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
 computation is run. After that, the research question, hypotheses, thresholds and analysis below
-may only change through a dated amendment (section 10) that says what changed and why. Analyses not
-listed here are reported as *exploratory*. Version 2.0 replaces version 1.0 (2026-12-11); the
-reasons are given in section 10.
-
-All thresholds marked *(proposed)* are proposals and must be confirmed before the freeze.
+may only change through a dated amendment (section 11) that says what changed and why. Analyses not
+listed here are reported as *exploratory*. All thresholds marked *(proposed)* must be confirmed
+before the freeze.
 
 ---
 
@@ -19,257 +17,259 @@ All thresholds marked *(proposed)* are proposals and must be confirmed before th
 > chaos as the driver of complexity growth, and does it set the frontier of classical
 > simulability?**
 
-We answer it for the quantum many-body scars of the PXP model. Sub-questions:
+We answer it for the quantum many-body scars of the PXP model.
 
-- **Q1 (complexity law).** Are entanglement, magic and required bond dimension functions of the
-  cumulative leakage alone, independently of the initial state and of the system size?
-- **Q2 (frontier).** Does the mean leakage rate predict the time at which a classical
-  representation of fixed size stops being accurate?
-- **Q3 (two paths).** Does a scar reach complexity without the transient magic peak observed during
-  thermalization?
-- **Q4 (Cliffords).** Does a Clifford-augmented method help exactly when a Clifford change of frame
-  reduces the leakage?
+**Angle of attack.** We treat the scar dynamics as a classical orbit plus small quantum
+fluctuations that leak out of it, in the spirit of rotor/spin-wave theory, where a collective
+variable carries the nonlinear dynamics and linearized spin waves describe the dynamics leaking
+out of the collective sector (Roscilde, Comparin and Mezzacapo 2023). Three pillars:
+
+1. **Rigour.** Prove that leakage bounds the complexity seen at a cut, with a constant independent
+   of system size (Lieb-Robinson argument).
+2. **Prediction.** Linearize the fluctuations around the periodic orbit and predict, without
+   running a many-body simulation, the growth of entanglement, the required bond dimension and the
+   time at which a classical description fails.
+3. **A map of the frontier.** Test whether leakage predicts the breakdown time of several classical
+   methods: MPS with TDVP, Clifford-augmented MPS (CA-TDVP) and time-dependent variational Monte
+   Carlo with a pair-product wave function.
 
 ## 2. Background
 
 ### 2.1 Literature
 
-- Projecting the dynamics onto a manifold of weakly entangled states (time-dependent variational
-  principle, TDVP) gives a classical Hamiltonian system. For PXP it has a periodic orbit that
-  explains the scar revivals (Ho et al. 2019), inside a mixed phase space (Michailidis et al. 2020).
-  Quasimodes are obtained by requantizing the orbit (Turner et al. 2021).
-- **Leakage** measures how fast the exact state leaves the manifold (Ho et al. 2019; Michailidis
-  et al. 2020). Michailidis et al. link it to entanglement growth only intuitively, and conjecture,
-  without proof in the thermodynamic limit, a bound on the fidelity decay in terms of the square of
-  the integrated leakage. Deformations of PXP that reduce leakage are known (Michailidis et al.
-  2020; Embedding semiclassical periodic orbits, 2023).
-- In chaotic regions, entanglement growth is tied to the Kolmogorov-Sinai entropy of the projected
-  dynamics (Hallam, Morley and Green 2019), and Leontica and Green (2025) prove a bound of this
-  type through squeezing on the MPS manifold. On the stable orbits of PXP the Lyapunov exponents
-  vanish (Michailidis et al. 2020), so this mechanism says nothing about scars.
-- Magic growth is known for random circuits and ergodic Hamiltonians (Turkeshi, Tirrito and
-  Sierant 2025; Tirrito, Turkeshi and Sierant 2025), with a transient peak during thermalization
-  (Ebner et al. 2026; Minar et al. 2026). The bond dimension of a Clifford-augmented MPS is bounded
-  by magic quantities (Shao et al. 2026). A 60-atom Rydberg experiment already reaches a regime
-  beyond exact classical simulation (Shaw et al. 2024).
+The full review is in `docs/state_of_the_art.md`. In short:
+
+- The TDVP projection of PXP has a stable periodic orbit that explains the revivals (Ho et al.
+  2019), inside a mixed phase space (Michailidis et al. 2020); requantizing the orbit gives the scar
+  states (Turner et al. 2021).
+- Leakage measures how fast the exact state leaves the manifold. Its link to entanglement growth is
+  only intuitive, and a bound on fidelity decay is conjectured (Michailidis et al. 2020). The decay
+  of revivals has been computed from the lowest-order quantum fluctuations around the orbit with the
+  truncated Wigner method (Werman 2020).
+- In chaotic regions, entanglement growth is set by the Lyapunov exponents of the projected
+  dynamics (Hallam et al. 2019; Leontica and Green 2025). On the stable orbits of PXP these exponents
+  vanish (Michailidis et al. 2020), so this mechanism does not apply to scars.
+- Magic and the limits of Clifford-augmented methods: Shao et al. 2026; Masot-Llima et al. 2026.
+  Magic barrier during thermalization: Ebner et al. 2026; Minar et al. 2026.
 
 ### 2.2 Pilot results (exploratory, disclosed because they shaped the hypotheses)
 
-From `docs/logbook.md`, 2026-12-11, $N = 22$ open chain unless stated:
+From `docs/logbook.md`, open chain, orbit from Néel:
 
-1. From Néel, a standard MPS needs about three times less bond dimension than from the polarized
-   state (mean 31 vs 91 at discarded weight $10^{-4}$, $t \le 20$).
+1. A standard MPS needs about three times less bond dimension from Néel than from the polarized
+   state ($N = 22$, $t \le 20$).
 2. Single-cut nonlocal magic saturates near $0.5$ for both initial states.
-3. Along the $\chi = 2$ orbit, $\lambda_1 \ge 0.973$ at every cut: the orbit is almost a product
-   state, and the overlap between the variational and exact states decays
-   ($0.985$, $0.89$, $0.75$, $0.56$ at $t = 1, 2, 4.75, 9.5$; $N = 20$).
-4. At late times the required bond dimension at precision $10^{-8}$ equals the dimension of the
-   constrained half-chain space (Fibonacci numbers).
+3. The global bound of section 4.1 holds for $N = 12, 16, 20$ and is almost saturated for
+   $t \le 1$ (ratio $0.92$ to $0.99$).
+4. The exact state really leaves the $\chi = 2$ family: its distance to the whole family is only
+   about 10 % below its distance to the TDVP point.
+5. The discarded weight at the central cut does not depend on $N$ at equal time and lies between
+   $0.20\,\Lambda^2$ and $0.32\,\Lambda^2$ at $t = 2, 4.75, 10$ for $N = 12, 16, 20$, with a weak
+   increase with $N$ (a power law in $N$ between $N = 12$ and $20$ gives exponents between $0.36$ and $0.50$, depending on the time point).
 
 ## 3. Definitions
 
 ### 3.1 Orbit and leakage
 
-Let $\varphi(t) = \psi_{\theta(t)}$ be the trajectory of the bond-dimension-2 family
-$\theta = (\theta_e, \theta_o)$ of Ho et al., obtained by the McLachlan principle: at each time,
-$\dot\theta$ minimizes $\lVert \dot\varphi + i H \varphi \rVert$. The **leakage rate** and the
-**cumulative leakage** are
+$\varphi(t) = \psi_{\theta(t)}$ is the trajectory of the bond-dimension-2 family
+$\theta = (\theta_e, \theta_o)$ of Ho et al., obtained by the McLachlan principle. The **leakage
+rate** and the **cumulative leakage** are
 
 ```math
-\gamma(t) = \frac{1}{\sqrt{N}} \,\big\lVert \dot\varphi(t) + i H \varphi(t) \big\rVert ,
+\gamma(t) = \frac{1}{\sqrt{N}} \big\lVert \dot\varphi(t) + i H \varphi(t) \big\rVert ,
 \qquad
-\Lambda(t) = \int_0^t \gamma(s)\, ds .
+\Lambda(t) = \int_0^t \gamma(s)\, ds ,
+\qquad
+\bar\gamma = \frac{\Lambda(T)}{T},
 ```
 
-This is the norm convention of the literature (not squared), normalized per site.
+with $T$ the period of the orbit (or $T = 5$ for trajectories that are not periodic).
 
 ### 3.2 Complexity of the exact state
 
-For the exact state $\psi(t) = e^{-iHt}\psi(0)$, at the central cut with Schmidt values
+For $\psi(t) = e^{-iHt}\psi(0)$ with $\psi(0) = \varphi(0)$, at the central cut, with Schmidt values
 $\lambda_1 \ge \lambda_2 \ge \dots$ and reduced state $\rho_A$:
 
-- entanglement entropy $S(t) = -\sum_i \lambda_i \log_2 \lambda_i$;
-- trace-distance nonlocal magic
-  ```math
-  M_{\mathrm{NL}}(t) = \sqrt{1 - \max_k F_k},
-  \qquad
-  F_k = \frac{1}{2^k}\Big(\sum_{i \le 2^k} \sqrt{\lambda_i}\Big)^2 ;
-  ```
-- entanglement anti-flatness $\mathcal{A}(t) = \mathrm{Tr}\,\rho_A^3 - \big(\mathrm{Tr}\,\rho_A^2\big)^2$;
-- required bond dimension $\chi_\varepsilon(t)$, the smallest $\chi$ such that
-  $\sum_{i > \chi} \lambda_i \le \varepsilon$, with $\varepsilon \in \{10^{-4}, 10^{-3}\}$;
-- the same quantity after the best Clifford disentangling sweep, $\chi^{\mathrm{C}}_\varepsilon(t)$
-  (phase 2).
+- discarded weight beyond rank 2, $w_2(t) = \sum_{i > 2} \lambda_i(t)$;
+- entanglement entropy $S(t)$ and the excess over the orbit, $\Delta S(t) = S(t) - S_\varphi(t)$;
+- required bond dimension $\chi_\varepsilon(t)$, the smallest $\chi$ with
+  $\sum_{i > \chi} \lambda_i \le \varepsilon$, for $\varepsilon \in \{10^{-4}, 10^{-3}\}$;
+- trace-distance nonlocal magic $M_{\mathrm{NL}}(t)$ and anti-flatness
+  $\mathcal{A}(t) = \mathrm{Tr}\,\rho_A^3 - (\mathrm{Tr}\,\rho_A^2)^2$.
 
 ### 3.3 Frontier
 
-- **Representability frontier** (phase 1, exact states):
-  $t^{\mathrm{rep}}_\varepsilon(\chi_{\max})$ is the first time with
-  $\chi_\varepsilon(t) > \chi_{\max}$, for $\chi_{\max} \in \{2, 4, 8, 16, 32\}$.
-- **Simulation frontier** (phase 2, MPS codes): $t^*_\varepsilon(\chi_{\max})$ is the first time at
-  which $1 - \lvert\langle \psi_{\mathrm{exact}} \vert \psi_{\mathrm{sim}} \rangle\rvert^2 > \varepsilon$,
-  for TDVP and CA-TDVP at equal wall-clock cost.
+- **Representability frontier** (exact states): $t^{\mathrm{rep}}_\varepsilon(\chi_{\max})$ is the
+  first time with $\chi_\varepsilon(t) > \chi_{\max}$, for $\chi_{\max} \in \{2, 4, 8, 16, 32\}$.
+- **Method frontier** (phase 2): for each classical method $m$ at fixed cost,
+  $t^*_m(\varepsilon)$ is the first time at which
+  $1 - \lvert\langle \psi_{\mathrm{exact}} \vert \psi_m \rangle\rvert^2 > \varepsilon$
+  (for $N \le 26$), or at which a local observable deviates by more than $\varepsilon$ from a
+  converged reference (larger $N$).
 
-## 4. Exact results (not hypotheses)
+## 4. Established results (not hypotheses)
 
-### 4.1 Leakage bounds the distance to the orbit
+### 4.1 Global bound
 
-Writing $\delta(t) = \psi(t) - \varphi(t)$, one has
-$\dot\delta = -iH\delta - (\dot\varphi + iH\varphi)$. Since $H$ is Hermitian, the norm of
-$\delta$ grows at most as fast as the second term, hence
-
-```math
-\lVert \psi(t) - \varphi(t) \rVert \;\le\; \sqrt{N}\, \Lambda(t) .
-```
-
-**Consequence for the required bond dimension.** $\varphi(t)$ has Schmidt rank 2 at the central
-cut. By the Eckart-Young theorem, the weight discarded when $\psi(t)$ is truncated to rank 2 is at
-most $\lVert \psi - \varphi \rVert^2$. Therefore
+With $\delta = \psi - \varphi$, one has $\dot\delta = -iH\delta - (\dot\varphi + iH\varphi)$. Since
+$H$ is Hermitian,
 
 ```math
-\sum_{i > 2} \lambda_i(t) \;\le\; N\, \Lambda(t)^2
+\lVert \psi(t) - \varphi(t) \rVert \le \sqrt{N}\, \Lambda(t)
 \qquad\Longrightarrow\qquad
-t^{\mathrm{rep}}_\varepsilon(2) \;\ge\; \Lambda^{-1}\!\big(\sqrt{\varepsilon / N}\big) .
+w_2(t) \le N\, \Lambda(t)^2 ,
 ```
 
-Leakage alone gives a rigorous lower bound on how long a two-dimensional classical description
-stays accurate. Combined with the Fannes-Audenaert inequality, the same distance bounds
-$\lvert S(t) - S_\varphi(t) \rvert$ as long as $\sqrt{N}\,\Lambda(t) < 1$. The proof must be
-written out in full and checked numerically (phase 1, step 2).
-
-**Conjecture C1 (local bound).** Pilot runs (logbook, 2026-12-17) show that the bound above is
-loose by a factor of order $N$: the central cut only sees the leakage near it. We conjecture
-
-```math
-\sum_{i > 2} \lambda_i(t) \;\le\; C\, \Lambda(t)^2 ,
-```
-
-with $C$ independent of $N$, and will try to prove it with a Lieb-Robinson argument. In the pilot
-runs, the ratio of the two sides lies between $0.20$ and $0.32$ for $N = 12, 16, 20$ at $t = 2, 4.75, 10$ (a full time scan is still to do).
+the second inequality by the Eckart-Young theorem, since $\varphi(t)$ has Schmidt rank 2. Checked
+numerically for $N = 12, 16, 20$ (`reference_python/check_leakage_bound.py`).
 
 ### 4.2 Arithmetic nonlocal magic of an exact scar
 
-The PXP ring of $N = 2L$ sites has a stabilizer eigenstate made of antipodal Bell pairs (Dooley
-2026). Its projection onto the blockaded space is the exact volume-law scar of Ivanov and Motrunich
-(2024), whose Schmidt spectrum across two halves is flat of rank equal to the Lucas number $L_L$.
-With the stabilizer-fidelity nonlocal magic of Sierant (2026),
+The projection onto the blockaded space of the stabilizer eigenstate of Dooley (2026) is the exact
+scar of Ivanov and Motrunich (2024), with a flat Schmidt spectrum of Lucas rank $L_L$; its nonlocal
+magic is $\log_2\big(L_L / 2^{\lfloor \log_2 L_L \rfloor}\big)$, nonzero for $L > 3$
+(Bugeaud, Mignotte and Siksek 2006). It stays below 1 bit and is not a driver of simulation cost.
+
+## 5. Pillar 1: the local bound (theory, with a numerical test)
+
+### C1: leakage bounds the complexity at a cut, independently of $N$
+
+**Statement to prove.**
 
 ```math
-M^{\mathrm{fid}}_{\mathrm{NL}} = \log_2 \frac{L_L}{2^{\lfloor \log_2 L_L \rfloor}} ,
+w_2(t) \;\le\; C\, \Lambda(t)^2 ,
 ```
 
-which vanishes only for $L \le 3$, since the only perfect powers among Lucas numbers are 1 and 4
-(Bugeaud, Mignotte and Siksek 2006). Exact values: $0.807$, $0.459$, $0.170$ bit for
-$N = 8, 10, 12$. This value stays below 1 bit and does not grow with $N$: it is a floor, not the
-driver of simulation cost.
+with $C$ independent of $N$, possibly up to a correction that vanishes when $\Lambda$ is small.
+Strategy: only the leakage inside the Lieb-Robinson light cone of the cut can create Schmidt values
+there; leakage far from the cut contributes to $\lVert \psi - \varphi \rVert$ but not to $w_2$.
 
-## 5. Hypotheses and pre-registered predictions
+**Numerical test.** For each $N \in \{12, 14, 16, 18, 20, 22\}$, let
+$R(N) = \max_{t \in [0, 10]} w_2(t) / \Lambda(t)^2$ (excluding $t < 0.5$, where both sides are at
+round-off level). Fit $R(N) \propto N^{\beta}$.
 
-Simulations are deterministic; "uncertainty" means sensitivity to numerical parameters, handled by
-the robustness checks of section 7.3.
+- **Prediction** *(proposed)*. $\beta \le 0.5$.
+- **Refuted if** $\beta \ge 0.8$, which would mean the global factor $N$ is essentially needed.
+- Pilot result 5 gives $0.36$ to $0.50$ on three time points only, close to the threshold; the confirmatory test uses the
+  full time scan and six sizes.
 
-### H1: complexity is a function of cumulative leakage
+### H1: the frontier follows from C1
 
-For each measure $C \in \{S, \log_2 \chi_\varepsilon\}$ and each run $r$ (size $N$, initial
-state), consider the curve $C_r$ as a function of a variable $x$. The **spread** $Q_x$ is the
-standard deviation of $C_r(x)$ across runs, averaged over a common grid of $x$ and divided by the
-range of $C$.
+If C1 holds and $\gamma$ is roughly constant, then $w_2 \approx C\bar\gamma^2 t^2$, hence
 
-- **Prediction** *(proposed)*. $Q_\Lambda \le 0.5\, Q_t$ for both measures: curves collapse much
-  better against cumulative leakage than against time.
-- **Refuted if** $Q_\Lambda \ge 0.8\, Q_t$ for both measures.
-- $M_{\mathrm{NL}}$ and $\mathcal{A}$ are analysed the same way but reported as exploratory
-  (pilot result 2: $M_{\mathrm{NL}}$ saturates).
+```math
+t^{\mathrm{rep}}_\varepsilon(2) \;\approx\; \sqrt{\varepsilon / C}\;\bar\gamma^{-1} .
+```
 
-### H2: the mean leakage rate predicts the frontier
-
-Fit $t^{\mathrm{rep}}_\varepsilon(\chi_{\max}) = c\, \bar\gamma^{-\alpha}$ across the initial
-states of family A and the deformations of family B (section 6), where $\bar\gamma$ is the mean
-leakage rate over the first period.
+Fit $t^{\mathrm{rep}}_\varepsilon(\chi_{\max}) = c\,\bar\gamma^{-\alpha}$ across the initial states
+of family A and the deformations of family B (section 8).
 
 - **Prediction** *(proposed)*. $0.7 \le \alpha \le 1.3$ with $R^2 \ge 0.8$, for
-  $\chi_{\max} \in \{4, 8, 16\}$ and both values of $\varepsilon$.
+  $\chi_{\max} \in \{2, 4, 8\}$ and both values of $\varepsilon$.
 - **Refuted if** $\alpha$ lies outside $[0.5, 1.5]$ or $R^2 < 0.6$ for a majority of the six
   $(\chi_{\max}, \varepsilon)$ pairs.
+- Comparisons across sizes alone do not count as support: pilot result 5 shows they are
+  trivially similar. The test is across initial states and deformations.
 
-### H3: scars avoid the magic barrier
+## 6. Pillar 2: orbit plus linearized fluctuations (prediction)
 
-Define the overshoot $B = \max_{t \le 30} \mathcal{A}(t) \,/\, \overline{\mathcal{A}}_{[20, 30]}$,
-the peak of anti-flatness divided by its mean over the late window.
+### Method
 
-- **Prediction** *(proposed)*. $B_{\mathrm{pol}} \ge 1.2$ (barrier present for the thermalizing
-  state) and $B_{\text{Néel}} < B_{\mathrm{pol}}$.
-- **Refuted if** $B_{\text{Néel}} \ge B_{\mathrm{pol}}$. If $B_{\mathrm{pol}} < 1.2$, the test is
-  inconclusive and is reported as such.
+Write $\psi(t) = \varphi(t) + \delta(t)$ and keep $\delta$ to first order in the space of single
+local excitations of $\varphi$: states obtained by acting on $\varphi$ with one local operator,
+labelled by momentum $k$ in a translation-invariant chain. This is the analogue of linear spin
+waves around the classical orbit. The source term is the leakage
+$-(\dot\varphi + iH\varphi)$, and the mode equations are linear with coefficients that are
+periodic in time (period $T$ of the orbit). We compute:
 
-### H4: Cliffords help exactly when they reduce leakage (phase 2)
+- the Floquet spectrum of the linearized modes, to see whether some modes grow (parametric
+  instability) or all stay bounded;
+- the predicted mode populations, entanglement $\Delta S(t)$ and discarded weight $w_2(t)$, using
+  the Gaussian (quasi-free) approximation for the fluctuations.
 
-For each initial state of families A and B, compute the cumulative leakage $\Lambda^{\mathrm{C}}$
-in the best Clifford frame (a translation-invariant layer of identical two-qubit Cliffords on even
-then odd bonds, 20 classes), the reduction $\rho_\Lambda = 1 - \Lambda^{\mathrm{C}}/\Lambda$ at
-$t = 10$, and the equal-cost gain $G = t^*(\text{CA-TDVP}) / t^*(\text{TDVP})$.
+### H2: the linearized theory predicts complexity while leakage is small
 
-- **Prediction** *(proposed)*. Spearman correlation between $G$ and $\rho_\Lambda$ at least $0.6$.
-- **Refuted if** the correlation is below $0.3$.
+- **Prediction** *(proposed)*. For $\Lambda(t) \le 0.3$, the predicted $w_2(t)$ and
+  $\Delta S(t)$ agree with the exact values within 25 % for family A at $N = 20$ and $22$.
+- **Refuted if** the relative error exceeds 50 % for more than half of the sampled times with
+  $\Lambda(t) \le 0.3$.
+- **Exploratory.** Whether the Floquet spectrum has unstable bands, and whether their growth rates
+  explain the change of slope of $w_2(t)$ at later times.
 
-## 6. Systems and initial states
+## 7. Pillar 3: a map of the frontier (phase 2)
 
-- **Model.** PXP, open chain, even $N \in \{14, 16, 18, 20, 22\}$ for exact computations,
-  $t \in [0, 30]$, time step $0.05$.
+### H3: leakage predicts the breakdown of every classical method
+
+For each initial state of families A and B, measure $t^*_m(\varepsilon)$ for three methods at
+equal wall-clock cost: MPS with TDVP, CA-TDVP, and time-dependent variational Monte Carlo with a
+pair-product wave function.
+
+- **Prediction** *(proposed)*. For each method, the Spearman correlation between $t^*_m$ and
+  $\bar\gamma^{-1}$ is at least $0.6$.
+- **Refuted if** it is below $0.3$ for at least two of the three methods.
+- **Secondary prediction** *(proposed)*. The gain of CA-TDVP over TDVP is correlated (Spearman at
+  least $0.6$) with the reduction of cumulative leakage obtained in the best Clifford frame (a
+  translation-invariant layer of identical two-qubit Cliffords, 20 classes).
+
+### H4 (secondary): scars avoid the magic barrier
+
+Overshoot $B = \max_{t \le 30} \mathcal{A}(t) / \overline{\mathcal{A}}_{[20, 30]}$.
+
+- **Prediction** *(proposed)*. $B_{\mathrm{pol}} \ge 1.2$ and $B_{\text{Néel}} < B_{\mathrm{pol}}$.
+- **Refuted if** $B_{\text{Néel}} \ge B_{\mathrm{pol}}$; inconclusive if $B_{\mathrm{pol}} < 1.2$.
+
+## 8. Systems and initial states
+
+- **Model.** PXP, open chain, even $N$; exact computations for $N \le 22$, $t \in [0, 30]$, time
+  step $0.05$ (RK4 step $0.01$ for the orbit); MPS and Monte Carlo for $N = 24$ to $40$ in phase 2.
 - **Family A (on the manifold).** Néel; the orbit points at $t = 1.2$ and $t = 2.4$; nine points of
-  the bond-dimension-2 manifold with offsets $(\Delta\theta_e, \Delta\theta_o) \in \{-0.2, 0, 0.2\}^2$
+  the $\chi = 2$ manifold with offsets $(\Delta\theta_e, \Delta\theta_o) \in \{-0.2, 0, 0.2\}^2$
   around the Néel point.
 - **Family B (deformations).** PXP plus a one-parameter deformation known to tune leakage, its form
   and parameter grid fixed from Michailidis et al. (2020) before the freeze.
 - **Controls.** Polarized state (thermalizing); five random product states of the blockaded space
   (seeds 1 to 5).
 
-## 7. Analysis plan
+## 9. Analysis plan
 
-### 7.1 Order of work
+### 9.1 Order of work
 
-1. Port and test the leakage computation in the new convention; recompute the pilot value.
-2. Check the bound of section 4.1 numerically for every run (it must never be violated).
-3. Phase 1 (exact states, Python then Julia): H1, H2, H3.
-4. Phase 2 (MPS codes, Julia): simulation frontier, H4, sizes $N = 24$ to $40$.
+1. Phase 0 (before the freeze): fix family B; confirm the thresholds.
+2. Phase 1 (exact states, Python, then cross-checked in Julia): C1 numerics, H1, H4; write the
+   proof attempt for C1.
+3. Phase 1b: linearized theory (H2), first in Python on small chains.
+4. Phase 2 (Julia): TDVP, CA-TDVP and Monte Carlo; H3.
 
-### 7.2 Statistics
+### 9.2 Statistics
 
-Fits by least squares in log-log scale; uncertainty by bootstrap over initial states (1000
-resamples). The thresholds of section 5 are the only tests; every other number is descriptive.
+Fits by least squares in log-log scale; uncertainties by bootstrap over initial states (1000
+resamples). The thresholds above are the only tests; every other number is descriptive.
 
-### 7.3 Robustness checks
+### 9.3 Robustness checks
 
-- Halving the time step changes $\Lambda$ and $t^{\mathrm{rep}}$ by less than 5 %.
+- Halving the time step changes $\Lambda$, $w_2$ and $t^{\mathrm{rep}}$ by less than 5 %.
 - Results hold for both values of $\varepsilon$ and for the two central cuts.
 - Clifford search: 720 gates and 20 classes give the same result to $10^{-8}$.
 
-## 8. Possible outcomes and the paper each one gives
+## 10. Possible outcomes and the paper each one gives
 
 | Outcome | Paper |
 |---|---|
-| H1 and H2 supported | "Leakage, not chaos, sets the classical frontier of quantum many-body scars" |
-| H1 supported, H2 refuted | Leakage organizes complexity, but the frontier needs a second ingredient (identified from the data) |
-| H1 refuted | The orbit picture does not control complexity growth; report which quantity does, with the rigorous bound of section 4.1 |
-| H3 supported | Scars reach complexity without the magic barrier: a new dynamical signature of scarring |
+| C1 proved or supported, H1 and H2 supported | "Leakage, not chaos, sets the classical frontier of quantum many-body scars" (theorem, predictive theory, numerics) |
+| C1 supported, H2 refuted | The bound holds but linear fluctuations are not enough: identify the missing nonlinear mechanism |
+| C1 refuted | Leakage far from the cut matters: report the size dependence and what replaces the local bound |
+| H3 supported | One classical quantity predicts the breakdown of three classical methods: a practical tool for benchmarking Rydberg simulators |
 
 Every outcome is reported. A negative result is a result.
 
-## 9. Timeline (indicative)
-
-| Weeks | Work |
-|---|---|
-| 1 | Leakage in the new convention, numerical check of the bound, freeze of this plan |
-| 2 to 4 | Phase 1: H1, H2, H3 on exact states |
-| 5 to 8 | Julia set-up, TDVP and CA-TDVP validation, phase 2 and H4 |
-| 9 to 12 | Analysis, figures, writing |
-
-## 10. Amendments
+## 11. Amendments
 
 Format: the date, what changed, why, and whether any confirmatory data had been seen.
 
-- **2026-12-17, version 2.0.** The research question changed from a methods question (does CA-TDVP
-  extend reliable simulation time, and which magic measure predicts the gain) to the question of
-  section 1. Reason: the literature review showed that the leakage-complexity link is open, and the
-  arithmetic magic floor of section 4.2 turned out too small to explain simulation cost. No
-  confirmatory data had been seen; the pilot data of section 2.2 were seen and are disclosed.
+- **2026-12-17, version 2.0.** The research question changed from a methods question (does
+  CA-TDVP extend reliable simulation time, and which magic measure predicts the gain) to the
+  question of section 1, because the literature review showed that the leakage-complexity link is
+  open and the arithmetic magic floor of section 4.2 is too small to explain simulation cost.
+  Restructured the same day around three pillars (local bound, linearized theory, map of the
+  frontier) after pilot results 4 and 5; the former frontier hypothesis became a consequence of C1,
+  and the Clifford hypothesis moved to phase 2. No confirmatory data had been seen.
