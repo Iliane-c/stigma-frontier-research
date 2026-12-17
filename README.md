@@ -33,6 +33,7 @@ stigma-frontier-research/
 └── docs/
     ├── research_plan.md    # research question, hypotheses, protocol (frozen once approved)
     ├── state_of_the_art.md # everything the project builds on, with references
+    ├── classical_to_quantum.md # mechanisms of the classical-to-quantum transition; why leakage
     ├── logbook.md          # results, failures, decisions, dated
     └── specs/              # software design
 ```
