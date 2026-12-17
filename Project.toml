@@ -1,0 +1,10 @@
+name = "Stigma"
+uuid = "5d1a7c0e-2b3f-4c6e-9a1d-7f3e2c4b8a90"
+authors = ["STIGMA team"]
+version = "0.1.0"
+
+# Dependencies are added by Julia itself, which writes their exact identifiers here:
+#   julia --project -e 'using Pkg; Pkg.add(["ITensors", "ITensorMPS", "KrylovKit", "JLD2", "LinearAlgebra", "SparseArrays", "Test"])'
+
+[compat]
+julia = "1.10"

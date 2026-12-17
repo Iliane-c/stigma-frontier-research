@@ -1,0 +1,4 @@
+data/
+*.npz
+Manifest.toml
+__pycache__/
