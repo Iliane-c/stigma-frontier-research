@@ -398,3 +398,34 @@ any later amendment: drop $\theta_o$ offsets at $\theta_e = \pi/2$.
   $\varepsilon = 10^{-4}, 10^{-3}$ and small $\chi_{\max}$ sits in the early, local regime, where
   leakage is not the controlling quantity. A test of the leakage picture needs a frontier set in
   the late regime (larger $\chi_{\max}$, or growth rates over $t \in [4, 10]$).
+
+## 2026-12-18: exploratory, late regime and edges of the open chain
+
+**Late regime ($t \in [4, 10]$, 15 distinct states, $N = 20, 22$).** The growth rate of
+$\Delta S$ does not follow the leakage: $R^2 \approx 0$ against the late leakage rate or
+$\bar\gamma$. Striking case: $\mu_3 = +0.10$ has a larger late leakage than Néel (0.063 against
+0.049) but a growth of $\Delta S$ seven times smaller (0.0076 against 0.056).
+
+**Edges.** `explore_local_leakage.py` splits the residual into site contributions
+$\rho_j = \dot\theta_{p(j)} T_j + i h_j\varphi$ (checked: $\sum_j \rho_j = r$). The six edge sites
+carry 74 % to 92 % of $\lVert r\rVert^2$ for Néel and family B, but the ratio exceeds 1 (up to 30)
+for four offset states: site contributions cancel strongly there, so this split is not unique and
+is not used further. Unambiguous check, open chain against ring, $N = 20$, Néel, $\bar\gamma$ over
+$[0, 10]$:
+
+| $\mu_3$ | open | ring | ring: growth of $\Delta S$ |
+|---|---|---|---|
+| 0 | 0.0525 | 0.0350 | 0.106 |
+| +0.05 | 0.0576 | 0.0259 | 0.055 |
+| +0.10 | 0.0637 | 0.0233 | 0.011 |
+
+On the ring the leakage decreases with $\mu_3$ and the growth of $\Delta S$ decreases with it; on
+the open chain the leakage increases. The global leakage of the open chain is dominated by its
+edges (about half of $\lVert r\rVert^2$ for Néel from the open/ring difference). This is a likely
+cause of the failures of H1 and of the late-regime test.
+
+**Suspect.** On the ring, $\bar\gamma$ jumps erratically for other $\mu_3$ (0.119 at $-0.05$,
+0.104 at $+0.15$, 0.39 at $+0.25$). Probably an ill-defined McLachlan velocity (near-singular $G$)
+or an unstable TDVP orbit, not physics. Not interpreted until checked.
+
+Next: diagnose those orbits; then define a local, edge-free leakage and test it on all states.
