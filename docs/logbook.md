@@ -259,3 +259,47 @@ one `flow` method that evaluates the amplitudes once per point. The orbit and $\
 the previous version to $10^{-6}$ in $\theta$ and $1.5 \times 10^{-10}$ in $\gamma$
 ($N = 16, 20$, $\mu_3 = 0, 0.1$); a new test checks the derivatives against finite differences.
 One orbit with $\gamma$ up to $T = 10$: 14 s before, 4 s now at $N = 20$; 10 s at $N = 22$.
+
+## 2026-12-18: phase 1 confirmatory verdicts, C0 and C1
+
+Run under `STIGMA_CONFIRMATORY=plan-v2.3` from commit `b6d8f01` (clean tree), 18 states, $N = 12$
+to $22$, 8 minutes. Data: `results/phase1.npz` (not in git, 2.9 MB; sha256 `bb532bbd661e84ea0c2f763c85b90981d4ad59637993d5afc6ffea48a35901d7`); verdicts: `results/phase1_verdicts.json`, written by
+the frozen `analyze_phase1.py`.
+
+**C1 supported.** Worst case over states,
+$R(N) = 0.495, 0.509, 0.522, 0.534, 0.544, 0.553$ for $N = 12, \dots, 22$; $\beta = 0.184$
+(prediction $\beta \le 0.5$, refutation $\beta \ge 0.8$). The worst state is $\mu_3 = -0.10$ at
+every $N$.
+
+**C0 refuted.** $\kappa \in [0.449, 1.093]$, spread $2.43 > 2$; worst difference of log-log slopes
+$0.68 > 0.3$. Both frozen refutation criteria are met. The incoherent law of pilot result 6 holds
+for Néel ($\kappa = 0.86$) but is not universal.
+
+### Exploratory reading (not confirmatory)
+
+- C0 fails on three states: offset $(-0.2, -0.2)$ ($\kappa = 0.45$, slope of $\int\gamma^2$ 1.84
+  against 1.16 for the deviation), offset $(0, +0.2)$ ($\kappa = 0.60$, slopes 1.45 against
+  1.03) and the orbit point $t = 1.2$ (slopes 1.00 against 1.43). The 15 others have
+  $\kappa \in [0.74, 1.09]$ and slope differences below 0.12.
+- For the two offset states $\gamma$ grows along the trajectory ($\Lambda(10) = 0.95$ and $0.81$
+  against $0.53$ for Néel): the deviation grows more slowly than $N\int\gamma^2$, so part of the
+  leaked amplitude does not add up. Candidate reading: trajectories that leave the regular region
+  of the $\chi = 2$ dynamics. To be checked against the classical phase portrait.
+- The orbit point $t = 1.2$ lies on the Néel orbit, so its failure shows that the log-log slope
+  criterion depends on the time origin of the window. Noted as a weakness of the criterion; the
+  threshold is not changed.
+- C1 per state: $R(N)$ of offset $(-0.2, -0.2)$ is not monotonic ($0.145, 0.12, \dots, 0.04$ at
+  $N = 18$, then $0.33, 0.41$); a per-state power fit gives $\beta = 1.6$. Extrapolated naively it
+  would exceed the worst case near $N \approx 27$. The worst-case verdict therefore rests on sizes
+  up to 22; the hold-out size $N = 24$ is the natural test.
+- Disclosure for H1: while reading these data we printed $\Lambda(5)/5$ for every state at
+  $N = 20$ (between 0.049 and 0.089). No representability time $t^{\mathrm{rep}}$ has been computed
+  or looked at.
+
+## 2026-12-18: H1 analysis written before computing it
+
+Amendment 2.4 fixes the analysis of H1 ($\bar\gamma = \Lambda(5)/5$, censoring, decision over the
+six pairs $(\chi_{\max}, \varepsilon)$). `analyze_h1.py` implements it and is tested on synthetic
+data only: it recovers $\alpha = 1.00 \pm 0.03$ (verdict supported) and $\alpha = 1.97 \pm 0.03$
+(verdict refuted) from data built with $\alpha = 1$ and $2$. It has not been run on
+`results/phase1.npz`.

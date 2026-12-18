@@ -2,7 +2,7 @@
 
 **Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`). Amendment 2.1 of the same day adds an
 exploratory pillar 4 (section 12); amendment 2.2 adds rules for exploration, hold-out data and
-reproducibility (sections 9.4 and 9.5); amendment 2.3 fixes how C0 and C1 combine initial states.
+reproducibility (sections 9.4 and 9.5); amendment 2.3 fixes how C0 and C1 combine initial states; amendment 2.4 fixes the analysis of H1.
 None changes a confirmatory hypothesis or threshold.**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
@@ -381,6 +381,18 @@ Format: the date, what changed, why, and whether any confirmatory data had been 
   family B shares its $\mu_3 = 0$ member with the Néel state of family A (18 distinct states).
   The confirmatory code (`run_phase1.py`, `analyze_phase1.py`) is committed with this amendment,
   before any confirmatory data exist. Data seen: a smoke test at $N = 8, 10$ only.
+- **2026-12-18, version 2.4.** Analysis of H1 fixed before any representability time is computed.
+  (a) $\bar\gamma = \Lambda(5)/5$ for every state (no per-state period). (b) $N = 20$, data of the
+  phase 1 run; $t^{\mathrm{rep}}_\varepsilon(\chi_{\max})$ is the first sampled time at which the
+  Schmidt weight beyond rank $\chi_{\max}$ exceeds $\varepsilon$. A state that does not cross before
+  $t = 10$ is excluded from that fit and counted; a pair $(\chi_{\max}, \varepsilon)$ with fewer than
+  10 crossing states gets no verdict. (c) Fit of $\ln t^{\mathrm{rep}}$ against $\ln\bar\gamma$ by
+  least squares, $R^2$ in log scale. A pair passes if $0.7 \le \alpha \le 1.3$ and $R^2 \ge 0.8$ and
+  fails if $\alpha \notin [0.5, 1.5]$ or $R^2 < 0.6$. H1 is supported if every pair with a verdict
+  passes and at least 4 pairs have one; refuted if more than half of the pairs with a verdict fail;
+  otherwise inconclusive. Pairs with $\alpha \in [1.5, 2.5]$ are reported as the incoherent
+  picture. Data seen: $\bar\gamma$ of every state at $N = 20$ (logbook, phase 1 verdicts); no
+  $t^{\mathrm{rep}}$.
 
 ## 12. Pillar 4 (exploratory): leakage as an effective Planck constant
 
