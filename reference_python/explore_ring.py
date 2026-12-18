@@ -24,6 +24,7 @@ from scipy.integrate import solve_ivp
 T = 10.0
 TIMES = np.linspace(0.0, T, 201)
 NEEL = (np.pi / 2, 0.0)
+REG = 1e-6  # smooth velocity (chi2.Chi2Family), needed for convergence on the ring
 RTOLS = tuple(float(x) for x in os.environ.get("RING_RTOLS", "1e-8,1e-10").split(","))
 
 
@@ -43,11 +44,14 @@ def orbit(fam, rtol):
 
 def run(N, mu3):
     rigor.require_access(N=N, mu3=mu3)
-    fam = Chi2Family(N, pbc=True, mu3=mu3)
+    fam = Chi2Family(N, pbc=True, mu3=mu3, reg=REG)
     th_a, th_b = (orbit(fam, r) for r in RTOLS)
     phi_a = np.array([fam.state(x) for x in th_a])
     phi_b = np.array([fam.state(x) for x in th_b])
     overlap = float(np.abs(np.sum(phi_a.conj() * phi_b, axis=1)).min())
+    # the ansatz vanishes only where both sublattices are fully excited (cos θ_e = cos θ_o = 0)
+    away = np.max(np.abs(np.cos(th_b)), axis=1).min()
+    assert away > 0.05, f"orbit approaches the forbidden all-excited point ({away:.3f})"
     gamma = np.array([fam.leakage(x) for x in th_b])
     psi = exact.evolve(fam.H, phi_b[0], TIMES)
     maps = exact.cut_maps(fam.states, N, N // 2)

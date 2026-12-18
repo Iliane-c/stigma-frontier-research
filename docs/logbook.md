@@ -471,3 +471,49 @@ two-tolerance check.
   $\bar\gamma = 0.0603$). My earlier convergence check was done at $N = 20$ only and missed this.
 - Consequence: amendment 2.5, robustness rerun of phase 1 with the converged orbit
   (`run_phase1_robust.py`, smoke-tested at $N = 8, 10$).
+
+## 2026-12-18: phase 1 robustness check (amendment 2.5), result
+
+Run from commit `58ad709` (tag `plan-v2.5`, clean tree), 13 minutes; data
+`results/robust/phase1.npz`, verdicts `results/robust/phase1_verdicts.json` and
+`results/robust/h1_verdicts.json`.
+
+- Frozen analyses on the robust data: C1 supported with the same numbers as before
+  ($R(N) = 0.495, \dots, 0.553$, $\beta = 0.184$); C0 refuted ($\kappa \in [0.024, 0.929]$); H1 refuted
+  ($R^2 \le 0.16$).
+- Per state at $N = 20$: 12 of 18 states (Néel, orbit points, offsets $(0, \pm 0.2)$, all of family
+  B) give results identical to the original run. The 6 genuine offsets end at
+  $\theta = (\pm\pi/2, \pm\pi/2)$, where every site is excited: the blockade forbids it and the
+  ansatz amplitude vanishes. Their $\bar\gamma$ (about 0.6), deviation (up to 2) and $\kappa$
+  (about 0.03) are artefacts. The two-tolerance check did not catch it: both runs fell into the
+  same point.
+- Correction: in the chat I first read the robust verdicts as "C0 and H1 refuted more strongly".
+  That was premature. The robustness check is inconclusive for the 6 offset states and confirms the
+  original data for the other 12. C1 is robust (its worst case, $\mu_3 = -0.10$, is unaffected).
+- Lessons: the smooth velocity fixes the ring but can drive generic open-chain orbits into the
+  zero-norm point; any later use needs a guard on the norm of the unnormalized amplitude. Family A
+  has now shown three defects (redundant coordinate, duplicates, zero-norm attractor). Next
+  hypotheses use the ring, family B and offset grids that avoid these points.
+
+## 2026-12-18: exploratory, ring grid, and H6
+
+Ring, Néel, smooth velocity, orbits checked at two tolerances (`explore_ring.py`):
+
+| $\mu_3$ | $g_{\mathrm{late}}$ | growth of $\Delta S$, $N = 16$ | $N = 18$ |
+|---|---|---|---|
+| $+0.10$ | 0.0238 | 0.0105 | 0.0111 |
+| $+0.05$ | 0.0248 | 0.0499 | 0.0528 |
+| $+0.15$ | 0.0285 | 0.0221 | 0.0225 |
+| $0$ | 0.0319 | 0.0895 | 0.0985 |
+| $+0.20$ | 0.0392 | 0.0858 | (stopped by the guard, see below) |
+| $-0.05$ | 0.0435 | 0.1085 | 0.1279 |
+| $-0.10$ | 0.0559 | 0.1036 | 0.1323 |
+
+Spearman correlation about 0.89 at $N = 16$ (7 points): without edges, leakage orders complexity
+growth, though not proportionally, with two inversions ($+0.05$ against $+0.15$, $0$ against
+$+0.20$). The ring leakage is the same at $N = 16$ and 18. The run at $N = 18$, $\mu_3 = 0.20$ was
+stopped by the first guard (unnormalized norm $4.8 \times 10^{-4} < 10^{-3}$); the orbit stays far
+from the forbidden point ($\max_p\lvert\cos\theta_p\rvert \ge 0.43$, against 0 there) and the norm is
+just small at that size. The guard now tests $\max_p\lvert\cos\theta_p\rvert > 0.05$. These
+observations are turned into hypothesis H6 (amendment 2.6), to be tested on the hold-out $\mu_3$
+and on the new size $N = 20$.

@@ -2,7 +2,7 @@
 
 **Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`). Amendment 2.1 of the same day adds an
 exploratory pillar 4 (section 12); amendment 2.2 adds rules for exploration, hold-out data and
-reproducibility (sections 9.4 and 9.5); amendment 2.3 fixes how C0 and C1 combine initial states; amendment 2.4 fixes the analysis of H1; amendment 2.5 fixes the robustness check of phase 1.
+reproducibility (sections 9.4 and 9.5); amendment 2.3 fixes how C0 and C1 combine initial states; amendment 2.4 fixes the analysis of H1; amendment 2.5 fixes the robustness check of phase 1; amendment 2.6 adds the confirmatory hypothesis H6.
 None changes a confirmatory hypothesis or threshold.**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
@@ -402,6 +402,21 @@ Format: the date, what changed, why, and whether any confirmatory data had been 
   (`run_phase1_robust.py`), and analysed by the frozen scripts. Both sets of verdicts are reported;
   where they differ, the converged one is the verdict of record. Data seen: the convergence test at
   $N = 16$ (Néel) only; no robust phase 1 data.
+- **2026-12-18, version 2.6.** New confirmatory hypothesis H6, from exploration on the ring (logbook,
+  2026-12-18), fixed before any hold-out or $N = 20$ ring data exist.
+  *Statement.* Without edges, leakage orders complexity growth: on the ring, of two Néel states
+  with different $\mu_3$, the one with the larger late leakage rate
+  $g_{\mathrm{late}} = \frac{1}{6}\int_4^{10}\gamma\,dt$ has the larger growth rate of
+  $\Delta S = S(\psi) - S(\varphi)$ (least-squares slope over $t \in [4, 10]$, half-ring
+  bipartition). *Data.* Ring, Néel, $\mu_3 \in \{-0.10, -0.05, 0, 0.05, 0.10, 0.15, 0.20\}$ and the
+  hold-out values $\{0.025, 0.075, 0.125\}$, at $N = 16, 18$ and at the new size $N = 20$; orbits by
+  `explore_ring.run` (DOP853 at rtol $10^{-8}$ and $10^{-10}$, smooth velocity `reg = 1e-6`, guard
+  against the forbidden all-excited point). *Pairs tested.* At $N = 16, 18$, every pair with at
+  least one hold-out $\mu_3$; at $N = 20$, every pair. *Prediction.* The fraction $C$ of concordant
+  pairs is at least 0.8. *Refuted if* $C < 0.6$; inconclusive otherwise, or if more than 3 of the 30
+  runs fail a check (failed runs are excluded and counted). Code: `run_h6.py`, `analyze_h6.py`,
+  committed with this amendment. Data seen: the ring runs at $N = 16, 18$ for the exploratory
+  $\mu_3$ grid ($C \approx 0.9$ among them); no hold-out $\mu_3$, no ring data at $N = 20$.
 
 ## 12. Pillar 4 (exploratory): leakage as an effective Planck constant
 
