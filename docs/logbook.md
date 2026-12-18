@@ -345,3 +345,37 @@ $t_g$ is the first time with $C\Lambda(t)^2 > \varepsilon$.
   directly.
 
 Open question this raises: what sets the onset time of $w_2$ at a cut?
+
+## 2026-12-18: exploratory, the onset of $w_2$ is a power law with an even integer exponent
+
+Exact evolution, central cut, $t \in [0, 0.4]$, step 0.005; log-log slopes on $[0.02, 0.1]$ and
+$[0.1, 0.4]$. $w_1$ and $w_2$ are the Schmidt weights beyond rank 1 and 2.
+
+| state | rank at $t = 0$ | slope of $w_1$ | slope of $w_2$ |
+|---|---|---|---|
+| Néel, $N = 12, 16, 20$ | 1 | 5.99 | 11.99 |
+| offset $(+0.2, +0.2)$, $N = 16$ | 2 | (rank 2 at start) | 6.03 |
+| offset $(-0.2, -0.2)$, $N = 16$ | 2 | (rank 2 at start) | 5.57 |
+| $\mu_3 = +0.20$, Néel, $N = 16$ | 1 | 1.97 | 6.01 |
+| $\mu_3 = -0.10$, Néel, $N = 16$ | 1 | 2.03 | 5.96 |
+
+- At short times $w_2 \simeq a\,t^{2m}$ with $m$ an integer: $m = 6$ from Néel under PXP, $m = 3$
+  from a rank-2 state or with the $\mu_3$ term. The amplitude beyond rank 2 appears at order $t^m$,
+  after $m$ applications of $H$ across the cut.
+- For Néel the values of $w_2$ agree to all printed digits for $N = 12, 16, 20$
+  ($w_2(0.1) = 7.603 \times 10^{-18}$): at short times only the neighbourhood of the cut matters.
+- This explains the delayed onset of pilot result 6 and the failure of H1 at
+  $\varepsilon = 10^{-4}, 10^{-3}$: $t^{\mathrm{rep}} \approx (\varepsilon / a)^{1/2m}$ depends on the
+  local structure ($m$, $a$), not on the leakage. Rough check for Néel: $a \approx 6 \times 10^{-6}$
+  from $w_2(0.4)$ gives $(10^{-4}/a)^{1/12} \approx 1.26$ against $t^{\mathrm{rep}} = 1.45$.
+
+**Design flaw found in family A.** At $\theta_e = \pi/2$ every even site is excited, so the blockade
+forces every odd site to the ground state whatever $\theta_o$: the offsets $(0, \pm 0.2)$ are the
+Néel state itself (rank 1 at $t = 0$, identical $w_2$). Their $\chi = 2$ reference orbits differ
+from the Néel orbit, because $\theta_o$ is a redundant coordinate at that point and the McLachlan
+velocity leaves it where it starts. So the reference orbit is not a function of the state at the
+Néel point. This is one cause of the C0 outlier at offset $(0, +0.2)$. In the same way the orbit
+point $t = 2.4$ gives results identical to Néel in every column of the C0 table: half a period
+brings the orbit to the shifted Néel state, its mirror image. Families A and B thus hold 15
+distinct physical situations, not 18, and the leakage depends on the chart at singular points. To be fixed in
+any later amendment: drop $\theta_o$ offsets at $\theta_e = \pi/2$.
