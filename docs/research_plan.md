@@ -1,11 +1,11 @@
 # STIGMA: research plan
 
-**Version 2.0, draft of 2026-12-17 (restructured the same day). Status: awaiting approval, then frozen.**
+**Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`).**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
 computation is run. After that, the research question, hypotheses, thresholds and analysis below
 may only change through a dated amendment (section 11) that says what changed and why. Analyses not
-listed here are reported as *exploratory*. All thresholds marked *(proposed)* must be confirmed
+listed here are reported as *exploratory*. All thresholds marked must be confirmed
 before the freeze.
 
 ---
@@ -133,7 +133,7 @@ scar of Ivanov and Motrunich (2024), with a flat Schmidt spectrum of Lucas rank 
 magic is $\log_2\big(L_L / 2^{\lfloor \log_2 L_L \rfloor}\big)$, nonzero for $L > 3$
 (Bugeaud, Mignotte and Siksek 2006). It stays below 1 bit and is not a driver of simulation cost.
 
-## 5. Pillar 1: the local bound (theory, with a numerical test)
+## 5. Pillar 1: leakage and complexity (laws and bounds)
 
 ### C0: the global deviation follows the incoherent leakage
 
@@ -145,7 +145,10 @@ magic is $\log_2\big(L_L / 2^{\lfloor \log_2 L_L \rfloor}\big)$, nonzero for $L 
 
 with $\kappa$ of order 1 and independent of $N$ and of the initial state.
 
-- **Prediction** *(proposed)*. Over family A and family B, for $t \in [2, 10]$, the fitted
+- **Fit.** For each initial state, $\kappa$ is the least-squares slope through the origin of
+  $\lVert\psi - \varphi\rVert^2$ against $N\int_0^t\gamma^2$ over the sampled times
+  $t \in [2, 10]$, at $N = 20$; the log-log slopes are fitted on the same window.
+- **Prediction**. Over family A and family B, the fitted
   $\kappa$ lies in $[0.6, 1.4]$ for every initial state, with a spread across states below a factor 1.5.
 - **Refuted if** $\kappa$ varies by more than a factor 2 across initial states, or if the
   log-log slope of the left-hand side differs from that of $\int \gamma^2$ by more than $0.3$.
@@ -169,28 +172,37 @@ there; leakage far from the cut contributes to $\lVert \psi - \varphi \rVert$ bu
 $R(N) = \max_{t \in [0, 10]} w_2(t) / \Lambda(t)^2$ (excluding $t < 0.5$, where both sides are at
 round-off level). Fit $R(N) \propto N^{\beta}$.
 
-- **Prediction** *(proposed)*. $\beta \le 0.5$.
+- **Prediction**. $\beta \le 0.5$.
 - **Refuted if** $\beta \ge 0.8$, which would mean the global factor $N$ is essentially needed.
 - Pilot result 5 gives $0.36$ to $0.50$ on three time points only, close to the threshold; the confirmatory test uses the
   full time scan and six sizes.
 
-### H1: the frontier follows from C1
+### H1: the frontier scales as the inverse leakage rate
 
-If C1 holds and $\gamma$ is roughly constant, then $w_2 \approx C\bar\gamma^2 t^2$, hence
+C1 alone is an upper bound: it gives a lower bound on the frontier, not its value. If, in
+addition, the local complexity tracks the coherent leakage ($w_2 \approx C\,\Lambda^2$, as the
+pilot suggests after the onset, $w_2 \propto t^{1.75}$) and $\gamma$ is roughly constant, then
+$w_2 \approx C\bar\gamma^2 t^2$ and
 
 ```math
-t^{\mathrm{rep}}_\varepsilon(2) \;\approx\; \sqrt{\varepsilon / C}\;\bar\gamma^{-1} .
+t^{\mathrm{rep}}_\varepsilon(2) \;\approx\; \sqrt{\varepsilon / C}\;\bar\gamma^{-1} ,
 ```
+
+that is $\alpha = 1$. If instead the local complexity followed the incoherent leakage of C0
+($w_2 \propto (\int\gamma^2)^2 \propto \bar\gamma^4 t^2$), one would find $\alpha = 2$. The test
+below discriminates between the two pictures.
 
 Fit $t^{\mathrm{rep}}_\varepsilon(\chi_{\max}) = c\,\bar\gamma^{-\alpha}$ across the initial states
 of family A and the deformations of family B (section 8).
 
-- **Prediction** *(proposed)*. $0.7 \le \alpha \le 1.3$ with $R^2 \ge 0.8$, for
+- **Prediction**. $0.7 \le \alpha \le 1.3$ with $R^2 \ge 0.8$, for
   $\chi_{\max} \in \{2, 4, 8\}$ and both values of $\varepsilon$.
 - **Refuted if** $\alpha$ lies outside $[0.5, 1.5]$ or $R^2 < 0.6$ for a majority of the six
   $(\chi_{\max}, \varepsilon)$ pairs.
 - Comparisons across sizes alone do not count as support: pilot result 5 shows they are
-  trivially similar. The test is across initial states and deformations.
+  trivially similar. The test is across initial states and deformations, at $N = 20$.
+- If $\alpha$ falls in $[1.5, 2.5]$ instead, H1 is refuted and the outcome is reported as
+  evidence for the incoherent picture (section 10).
 
 ## 6. Pillar 2: orbit plus linearized fluctuations (prediction)
 
@@ -210,7 +222,7 @@ periodic in time (period $T$ of the orbit). We compute:
 
 ### H2: the linearized theory predicts complexity while leakage is small
 
-- **Prediction** *(proposed)*. For $\Lambda(t) \le 0.3$, the predicted $w_2(t)$ and
+- **Prediction**. For $\Lambda(t) \le 0.3$, the predicted $w_2(t)$ and
   $\Delta S(t)$ agree with the exact values within 25 % for family A at $N = 20$ and $22$.
 - **Refuted if** the relative error exceeds 50 % for more than half of the sampled times with
   $\Lambda(t) \le 0.3$.
@@ -225,10 +237,10 @@ For each initial state of families A and B, measure $t^*_m(\varepsilon)$ for thr
 equal wall-clock cost: MPS with TDVP, CA-TDVP, and time-dependent variational Monte Carlo with a
 pair-product wave function.
 
-- **Prediction** *(proposed)*. For each method, the Spearman correlation between $t^*_m$ and
+- **Prediction** (exploratory until a later amendment). For each method, the Spearman correlation between $t^*_m$ and
   $\bar\gamma^{-1}$ is at least $0.6$.
 - **Refuted if** it is below $0.3$ for at least two of the three methods.
-- **Secondary prediction** *(proposed)*. The gain of CA-TDVP over TDVP is correlated (Spearman at
+- **Secondary prediction** (exploratory until a later amendment). The gain of CA-TDVP over TDVP is correlated (Spearman at
   least $0.6$) with the reduction of cumulative leakage obtained in the best Clifford frame (a
   translation-invariant layer of identical two-qubit Cliffords, 20 classes).
 
@@ -236,16 +248,17 @@ pair-product wave function.
 
 Overshoot $B = \max_{t \le 30} \mathcal{A}(t) / \overline{\mathcal{A}}_{[20, 30]}$.
 
-- **Prediction** *(proposed)*. $B_{\mathrm{pol}} \ge 1.2$ and $B_{\text{Néel}} < B_{\mathrm{pol}}$.
+- **Prediction** (exploratory until a later amendment). $B_{\mathrm{pol}} \ge 1.2$ and $B_{\text{Néel}} < B_{\mathrm{pol}}$.
 - **Refuted if** $B_{\text{Néel}} \ge B_{\mathrm{pol}}$; inconclusive if $B_{\mathrm{pol}} < 1.2$.
 
 ## 8. Systems and initial states
 
 - **Model.** PXP, open chain, even $N$; exact computations for $N \le 22$, $t \in [0, 30]$, time
   step $0.05$ (RK4 step $0.01$ for the orbit); MPS and Monte Carlo for $N = 24$ to $40$ in phase 2.
-- **Family A (on the manifold).** Néel; the orbit points at $t = 1.2$ and $t = 2.4$; nine points of
-  the $\chi = 2$ manifold with offsets $(\Delta\theta_e, \Delta\theta_o) \in \{-0.2, 0, 0.2\}^2$
-  around the Néel point.
+- **Family A (on the manifold).** Néel, $(\theta_e, \theta_o) = (\pi/2, 0)$; the orbit points at
+  $t = 1.2$ and $t = 2.4$; the eight other points of the $\chi = 2$ manifold with offsets
+  $(\Delta\theta_e, \Delta\theta_o) \in \{-0.2, 0, 0.2\}^2$ around the Néel point (eleven states
+  in total). Each initial state is $\psi(0) = \varphi(0) = \psi_{\theta(0)}$.
 - **Family B (deformations).** PXP plus the deformation of Michailidis et al. (2020),
 
   ```math
@@ -287,6 +300,7 @@ resamples). The thresholds above are the only tests; every other number is descr
 | Outcome | Paper |
 |---|---|
 | C1 proved or supported, H1 and H2 supported | "Leakage, not chaos, sets the classical frontier of quantum many-body scars" (theorem, predictive theory, numerics) |
+| H1 refuted with $\alpha \approx 2$ | Local complexity follows the incoherent leakage: the frontier scales as $\bar\gamma^{-2}$, a golden-rule law |
 | C1 supported, H2 refuted | The bound holds but linear fluctuations are not enough: identify the missing nonlinear mechanism |
 | C1 refuted | Leakage far from the cut matters: report the size dependence and what replaces the local bound |
 | H3 supported | One classical quantity predicts the breakdown of three classical methods: a practical tool for benchmarking Rydberg simulators |
@@ -304,3 +318,8 @@ Format: the date, what changed, why, and whether any confirmatory data had been 
   Restructured the same day around three pillars (local bound, linearized theory, map of the
   frontier) after pilot results 4 and 5; the former frontier hypothesis became a consequence of C1,
   and the Clifford hypothesis moved to phase 2. No confirmatory data had been seen.
+- **2026-12-18, freeze.** Thresholds of C0, C1, H1 and H2 confirmed by the team as proposed.
+  Family B fixed to the $\mu_3$ deformation (section 8). H3 and H4 are kept as exploratory until
+  their thresholds are confirmed by a later amendment, before any phase 2 run. Data seen before the
+  freeze: pilot results 1 to 6 (Néel only, $N \le 22$) and the $\mu_3$ revival scan of the logbook;
+  no run of families A or B for C0, C1, H1 or H2.
