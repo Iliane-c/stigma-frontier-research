@@ -221,6 +221,8 @@ the dynamics.
 
 ## 12. Reading status
 
+Added for pillar 4, abstract only so far: Windt 2022, Pizzi 2025 (summary of the full text), Hu 2025, Corps 2026.
+
 All references were checked against their DOI. Most papers were read through their full text.
 The following were seen only through their abstract or landing page and must be read before the
 paper is written: Turner 2021, Omiya 2025, Hallam 2019, Tirrito 2025, Shaw 2024, Calabrese 2008,
@@ -294,3 +296,7 @@ Heller 1984, Werman 2020, Roscilde 2023. Preprints (arXiv) are not yet peer revi
 - [Wei 2025] Wei, Liu, long-range nonstabilizerness and quantum dimensions. https://arxiv.org/abs/2503.04566
 - [White 2021] C. D. White, C. Cao, B. Swingle, Conformal field theories are magical. https://doi.org/10.1103/PhysRevB.103.075145
 - [Werman 2020] Y. Werman, Quantum chaos in a Rydberg atom system. https://arxiv.org/abs/2001.06110
+- [Windt 2022] B. Windt, H. Pichler, Squeezing quantum many-body scars, Phys. Rev. Lett. 128, 090606 (2022). https://doi.org/10.1103/PhysRevLett.128.090606
+- [Pizzi 2025] A. Pizzi, L.-H. Kwan, B. Evrard, C. B. Dag, J. Knolle, Genuine quantum scars in many-body spin systems, Nat. Commun. (2025). https://doi.org/10.1038/s41467-025-61765-3
+- [Hu 2025] Z. Hu, B. Wu, Variational method for Z_K wavefunctions in spin-J PXP model, arXiv:2501.09301 (2025). https://arxiv.org/abs/2501.09301
+- [Corps 2026] A. L. Corps et al., Chaos, thermalization and breakdown of quantum-classical correspondence in a collective many-body system, arXiv:2601.05627 (2026). https://arxiv.org/abs/2601.05627

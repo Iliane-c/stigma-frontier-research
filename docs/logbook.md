@@ -226,3 +226,14 @@ sign and the magnitude differ, so this is a convention difference we have not id
 summary of the paper we read gives $P = (1 - \sigma^z)/2$, which matches ours, but does not define
 $\sigma^\pm$). To resolve by reading Fig. 6 and Appendix of the paper in full. It does not affect
 the role of family B, which only needs a knob that tunes leakage.
+
+## 2026-12-18: amendment 2.1, leakage as an effective Planck constant
+
+After the plan freeze, a second literature pass suggested a unifying conjecture: leakage plays the
+role of $\hbar_{\mathrm{eff}}$ for scars, which have no small parameter of their own. Added as an
+exploratory pillar 4 (plan section 12, hypothesis H5) with three knobs: the $\mu_3$ deformation,
+squeezed initial states (one-axis twisting of the even sublattice), and the spin-$S$ PXP model.
+Key point noted while writing it: squeezing does not change the TDVP orbit, so it does not change
+$\bar\gamma$; it changes the initial fluctuations. H5b therefore tests the growth rate of the
+deviation and $t_E$, not $\bar\gamma$. Next: implement `spin_s.py` and the squeezed state, then a
+small-$N$ pilot.

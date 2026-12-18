@@ -1,6 +1,7 @@
 # STIGMA: research plan
 
-**Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`).**
+**Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`). Amendment 2.1 of the same day adds an
+exploratory pillar 4 (section 12) and changes nothing in sections 1 to 10 that is confirmatory.**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
 computation is run. After that, the research question, hypotheses, thresholds and analysis below
@@ -22,7 +23,7 @@ We answer it for the quantum many-body scars of the PXP model.
 **Angle of attack.** We treat the scar dynamics as a classical orbit plus small quantum
 fluctuations that leak out of it, in the spirit of rotor/spin-wave theory, where a collective
 variable carries the nonlinear dynamics and linearized spin waves describe the dynamics leaking
-out of the collective sector (Roscilde, Comparin and Mezzacapo 2023). Three pillars:
+out of the collective sector (Roscilde, Comparin and Mezzacapo 2023). Three pillars, plus an exploratory fourth:
 
 1. **Rigour.** Prove that leakage bounds the complexity seen at a cut, with a constant independent
    of system size (Lieb-Robinson argument).
@@ -32,6 +33,9 @@ out of the collective sector (Roscilde, Comparin and Mezzacapo 2023). Three pill
 3. **A map of the frontier.** Test whether leakage predicts the breakdown time of several classical
    methods: MPS with TDVP, Clifford-augmented MPS (CA-TDVP) and time-dependent variational Monte
    Carlo with a pair-product wave function.
+4. **Unification (exploratory, section 12).** Test whether leakage plays the role of an effective
+   Planck constant: three independent ways of making a scar more classical (deforming the
+   Hamiltonian, squeezing the initial state, increasing the spin) should act through one quantity.
 
 ## 2. Background
 
@@ -282,7 +286,9 @@ Overshoot $B = \max_{t \le 30} \mathcal{A}(t) / \overline{\mathcal{A}}_{[20, 30]
 2. Phase 1 (exact states, Python, then cross-checked in Julia): C1 numerics, H1, H4; write the
    proof attempt for C1.
 3. Phase 1b: linearized theory (H2), first in Python on small chains.
-4. Phase 2 (Julia): TDVP, CA-TDVP and Monte Carlo; H3.
+4. Phase 1c (exploratory, section 12): spin-$S$ PXP and squeezed initial states; pilot at small
+   $N$, then thresholds by amendment before any confirmatory run.
+5. Phase 2 (Julia): TDVP, CA-TDVP and Monte Carlo; H3.
 
 ### 9.2 Statistics
 
@@ -303,6 +309,7 @@ resamples). The thresholds above are the only tests; every other number is descr
 | H1 refuted with $\alpha \approx 2$ | Local complexity follows the incoherent leakage: the frontier scales as $\bar\gamma^{-2}$, a golden-rule law |
 | C1 supported, H2 refuted | The bound holds but linear fluctuations are not enough: identify the missing nonlinear mechanism |
 | C1 refuted | Leakage far from the cut matters: report the size dependence and what replaces the local bound |
+| H5 supported (section 12) | "Leakage is the effective Planck constant of quantum many-body scars": one quantity unifies Hamiltonian deformations, squeezing and the large-spin classical limit |
 | H3 supported | One classical quantity predicts the breakdown of three classical methods: a practical tool for benchmarking Rydberg simulators |
 
 Every outcome is reported. A negative result is a result.
@@ -323,3 +330,87 @@ Format: the date, what changed, why, and whether any confirmatory data had been 
   their thresholds are confirmed by a later amendment, before any phase 2 run. Data seen before the
   freeze: pilot results 1 to 6 (Néel only, $N \le 22$) and the $\mu_3$ revival scan of the logbook;
   no run of families A or B for C0, C1, H1 or H2.
+- **2026-12-18, version 2.1.** Added pillar 4 (section 12), exploratory, after a second reading of
+  recent literature: squeezing enhances PXP scars (Windt and Pichler 2022), genuine scars along
+  classical orbits exist in local spin chains (Pizzi et al. 2025), and the many-body Ehrenfest time
+  is only understood for chaotic collective systems, where it grows as $\ln N$. Nothing in C0, C1,
+  H1 or H2 changed. Data seen: none for pillar 4.
+
+## 12. Pillar 4 (exploratory): leakage as an effective Planck constant
+
+### Idea
+
+In a collective system the classical limit is controlled by a small parameter
+$\hbar_{\mathrm{eff}} \sim 1/S$ or $1/N$, and the time over which the classical description holds
+(the Ehrenfest time) is set by it: $\tau_E \sim \lambda^{-1}\ln(1/\hbar_{\mathrm{eff}})$ when the
+classical flow is chaotic, a power of $1/\hbar_{\mathrm{eff}}$ when it is regular. A chain of
+spins $1/2$ has no such parameter, yet its scars behave quasi-classically for a finite time. We
+conjecture that the leakage rate plays this role:
+
+```math
+\hbar_{\mathrm{eff}} \;\longleftrightarrow\; \bar\gamma
+\qquad\text{(or } \textstyle\int_0^T \gamma^2\,dt / T \text{ in the incoherent picture of C0)} .
+```
+
+If this is right, every way of making the scar more classical acts through leakage, and the time
+at which the state stops following the orbit is a single function of the leakage rate.
+
+### Three independent knobs
+
+1. **Hamiltonian deformation.** Family B ($\mu_3$, section 8). Changes the dynamics.
+2. **Squeezed initial states.** Changes the initial fluctuations, not the orbit. With the Néel state
+   written as the even sublattice fully excited and the odd sublattice in the ground state, define
+
+   ```math
+   |\psi_\zeta\rangle = \exp\!\Big(-i\,\frac{\zeta}{N_e}\,\big(S^x_e\big)^2\Big)\,|\text{Néel}\rangle ,
+   \qquad S^x_e = \tfrac12 \sum_{j\ \mathrm{even}} X_j ,
+   ```
+
+   (one-axis twisting of the even sublattice). It stays in the blockaded space because even sites
+   are never adjacent and odd sites stay in the ground state. The axis of twisting and its
+   generalization to points of the orbit are fixed by the linearized theory of pillar 2 (the
+   squeezing that best matches the stable Floquet direction). This definition is our choice and
+   will be compared with the construction of Windt and Pichler (2022) before use.
+3. **Larger spin.** Spin-$S$ PXP model, the standard classical limit with
+   $\hbar_{\mathrm{eff}} = 1/S$:
+
+   ```math
+   H_S = \Omega \sum_j P_{j-1}\,\frac{S^x_j}{S}\,P_{j+1}, \qquad P = |{-S}\rangle\langle{-S}| ,
+   ```
+
+   which reduces to our PXP at $S = 1/2$ (since $X = 2S^x$). Néel generalizes to even sites in
+   $|{+S}\rangle$ and odd sites in $|{-S}\rangle$; the variational family is the same product of
+   spin coherent states on two sublattices (Hu and Wu 2025 study its TDVP).
+   Sizes: $S = 1/2$ up to $N = 22$; $S = 1$ and $S = 3/2$ up to the largest $N$ whose blockaded
+   space fits in memory (to be fixed by the pilot).
+
+### Observables
+
+- The orbit fidelity $F_{\mathrm{orb}}(t) = |\langle\varphi(t)|\psi(t)\rangle|^2$ and the
+  **many-body Ehrenfest time** $t_E$, the first time at which
+  $F_{\mathrm{orb}}(t) \le F_{\mathrm{orb}}(0)/2$. For a squeezed state $\varphi$ is the TDVP orbit
+  started from the product state with the same mean angles.
+- The method frontier $t^{\mathrm{rep}}$ of section 3.3, the leakage $\gamma$, $\Lambda$, and the
+  deviation $\|\psi - \varphi\|^2$ of C0.
+
+### H5 (exploratory): one leakage law for three knobs
+
+- **H5a (collapse).** For knobs 1 and 3, $t_E$ and $t^{\mathrm{rep}}$ plotted against $\bar\gamma$
+  (or against the incoherent rate) fall on one curve, within the spread between system sizes.
+- **H5b (squeezing).** Squeezing along the stable direction predicted by pillar 2 lowers the
+  growth rate of $\|\psi - \varphi\|^2$ and delays $t_E$; squeezing along the orthogonal
+  direction does the opposite. The optimal $\zeta$ is predicted by the linearized theory before
+  it is measured.
+- **What would refute the idea.** No collapse: two knobs that give the same $\bar\gamma$ give
+  $t_E$ differing by more than a factor 2. Then leakage is not the effective Planck constant and we
+  report which extra variable is needed.
+- **Status.** Exploratory. A pilot at small $N$ fixes the sizes, the squeezing grid and the
+  threshold for "one curve"; a later amendment turns H5 into a confirmatory hypothesis before any
+  confirmatory run.
+
+### References for this pillar
+
+- B. Windt, H. Pichler, Squeezing quantum many-body scars, Phys. Rev. Lett. 128, 090606 (2022). https://doi.org/10.1103/PhysRevLett.128.090606
+- A. Pizzi, L.-H. Kwan, B. Evrard, C. B. Dag, J. Knolle, Genuine quantum scars in many-body spin systems, Nat. Commun. (2025). https://doi.org/10.1038/s41467-025-61765-3
+- Z. Hu, B. Wu, Variational method for $\mathbb{Z}_K$ wavefunctions in spin-$J$ PXP model, arXiv:2501.09301 (2025). https://arxiv.org/abs/2501.09301
+- A. L. Corps, S. Gómez, P. Stránský, A. Relaño, P. Cejnar, Chaos, thermalization and breakdown of quantum-classical correspondence in a collective many-body system, arXiv:2601.05627 (2026). https://arxiv.org/abs/2601.05627
