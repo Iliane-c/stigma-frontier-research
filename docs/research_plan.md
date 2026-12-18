@@ -246,8 +246,18 @@ Overshoot $B = \max_{t \le 30} \mathcal{A}(t) / \overline{\mathcal{A}}_{[20, 30]
 - **Family A (on the manifold).** Néel; the orbit points at $t = 1.2$ and $t = 2.4$; nine points of
   the $\chi = 2$ manifold with offsets $(\Delta\theta_e, \Delta\theta_o) \in \{-0.2, 0, 0.2\}^2$
   around the Néel point.
-- **Family B (deformations).** PXP plus a one-parameter deformation known to tune leakage, its form
-  and parameter grid fixed from Michailidis et al. (2020) before the freeze.
+- **Family B (deformations).** PXP plus the deformation of Michailidis et al. (2020),
+
+  ```math
+  H_{\mu_3} = \mu_3 \sum_i P_{i-2}\big(\sigma^+_{i-1}\sigma^-_i\sigma^+_{i+1} + \mathrm{h.c.}\big)P_{i+2},
+  \qquad \sigma^+ = |1\rangle\langle 0| ,
+  ```
+
+  which exchanges $010 \leftrightarrow 101$ on three sites whose outer neighbours are in the ground
+  state. Grid: $\mu_3 \in \{-0.10, -0.05, 0, 0.05, 0.10, 0.15, 0.20, 0.25\}$, Néel initial state.
+  In our convention the first revival is best near $\mu_3 \approx 0.12$ ($F = 0.985$ at
+  $\mu_3 = 0.10$, $N = 16$ ring) and degrades on both sides, so the grid spans leakage rates from
+  very small to larger than at $\mu_3 = 0$.
 - **Controls.** Polarized state (thermalizing); five random product states of the blockaded space
   (seeds 1 to 5).
 

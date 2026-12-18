@@ -35,22 +35,48 @@ def basis(N, pbc=False):
 # ----------------------------------------------------------------------- Hamiltonian
 
 
-def hamiltonian(N, pbc=False):
-    """H = Σ_j P X P as a sparse matrix in the constrained basis.
+def hamiltonian(N, pbc=False, mu3=0.0):
+    """H = Σ_j P X P (+ the μ3 deformation) as a sparse matrix in the constrained basis.
 
     Flipping site j is allowed if and only if the resulting configuration is still allowed:
     this is exactly the action of P_{j-1} X_j P_{j+1} on the constrained basis.
+
+    The deformation of Michailidis et al. (PRX 10, 011055, 2020) is
+        μ3 Σ_i P_{i-2} (σ+_{i-1} σ-_i σ+_{i+1} + h.c.) P_{i+2},   σ+ = |1><0|,
+    i.e. 010 <-> 101 on sites (i-1, i, i+1) when sites i-2 and i+2 are in the ground state.
+    On an open chain, a projector on a site outside the chain is dropped.
     """
     states, index = basis(N, pbc)
-    rows, cols = [], []
+    rows, cols, vals = [], [], []
     for i, s in enumerate(states):
         for j in range(N):
             k = index.get(s ^ (1 << j))
             if k is not None:
                 rows.append(k)
                 cols.append(i)
+                vals.append(1.0)
+    if mu3 != 0.0:
+        for i, s in enumerate(states):
+            for c in range(N):
+                sites = [c - 1, c, c + 1]
+                if not pbc and (sites[0] < 0 or sites[2] >= N):
+                    continue
+                sites = [x % N for x in sites]
+                pattern = tuple((s >> x) & 1 for x in sites)
+                if pattern not in ((0, 1, 0), (1, 0, 1)):
+                    continue
+                outer = [c - 2, c + 2]
+                if pbc:
+                    outer = [x % N for x in outer]
+                if any(0 <= x < N and (s >> x) & 1 for x in outer):
+                    continue
+                k = index.get(s ^ sum(1 << x for x in sites))
+                if k is not None:
+                    rows.append(k)
+                    cols.append(i)
+                    vals.append(mu3)
     D = len(states)
-    H = sp.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(D, D))
+    H = sp.csr_matrix((vals, (rows, cols)), shape=(D, D))
     return H, states, index
 
 

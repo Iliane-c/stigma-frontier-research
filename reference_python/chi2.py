@@ -25,9 +25,9 @@ import numpy as np
 
 
 class Chi2Family:
-    def __init__(self, N, pbc=True):
+    def __init__(self, N, pbc=True, mu3=0.0):
         self.N = N
-        self.H, self.states, self.index = exact.hamiltonian(N, pbc)
+        self.H, self.states, self.index = exact.hamiltonian(N, pbc, mu3)
         bits = np.array([[(s >> j) & 1 for j in range(N)] for s in self.states])
         even, odd = bits[:, 0::2], bits[:, 1::2]
         # numbers of excited / ground even and odd sites in each configuration

@@ -198,3 +198,31 @@ $\int \gamma^2$, which gives a simple law (hypothesis C0 in the plan). (2) C1 re
 an equality. (3) The frontier law H1 must be measured after the onset, which is why the
 representability frontier is tested at $\chi_{\max} \ge 2$ only for times beyond the first
 half-period.
+
+## 2026-12-18: Family B, the $\mu_3$ deformation
+
+Code: `exact.hamiltonian(N, pbc, mu3)` and `Chi2Family(N, pbc, mu3)`; test `reference_python/test_exact.py`
+(the sparse Hamiltonian equals a Kronecker-product construction on $2^N$ states for $N = 8$, both
+boundary conditions; passes).
+
+Deformation of Michailidis et al. (2020):
+$\mu_3 \sum_i P_{i-2}(\sigma^+_{i-1}\sigma^-_i\sigma^+_{i+1} + \mathrm{h.c.})P_{i+2}$, with
+$\sigma^+ = |1\rangle\langle 0|$ (1 = Rydberg).
+
+First revival from Néel, ring, exact:
+
+| $\mu_3$ | $-0.10$ | $-0.06$ | $0$ | $0.06$ | $0.10$ | $0.15$ | $0.20$ | $0.25$ | $0.30$ |
+|---|---|---|---|---|---|---|---|---|---|
+| $F$, $N = 16$ | 0.621 | 0.676 | 0.799 | 0.931 | 0.985 | 0.981 | 0.885 | 0.721 | 0.531 |
+| $F$, $N = 20$ | 0.551 | 0.612 | 0.756 | 0.915 | 0.982 | 0.976 | 0.859 | 0.665 | 0.453 |
+
+$-\ln F / N$ is identical for the two sizes at every $\mu_3$ (to the 4 digits printed), as expected
+for an intensive decay rate.
+
+**Discrepancy to resolve.** Michailidis et al. report the best revivals at $\mu_3 \approx -0.06$
+(exact) and the minimum of integrated leakage at $\mu_3 \approx -0.11$ (TDVP). We find the best
+revivals at $\mu_3 \approx +0.12$ and leakage decreasing with $\mu_3$ up to at least $0.10$. The
+sign and the magnitude differ, so this is a convention difference we have not identified (the
+summary of the paper we read gives $P = (1 - \sigma^z)/2$, which matches ours, but does not define
+$\sigma^\pm$). To resolve by reading Fig. 6 and Appendix of the paper in full. It does not affect
+the role of family B, which only needs a knob that tunes leakage.
