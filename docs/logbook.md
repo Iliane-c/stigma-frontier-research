@@ -429,3 +429,45 @@ cause of the failures of H1 and of the late-regime test.
 or an unstable TDVP orbit, not physics. Not interpreted until checked.
 
 Next: diagnose those orbits; then define a local, edge-free leakage and test it on all states.
+
+## 2026-12-18: exploratory, the erratic ring orbits were a numerical artefact
+
+Diagnosis ($N = 20$, Néel, fixed-step RK4, step 0.01 against 0.005): on the open chain the angles
+agree to $10^{-6}$ to $2 \times 10^{-5}$; on the ring they differ by 0.2 to 69. The energy on the
+family is exactly 0 in both cases. On the ring the orbit passes near points where $G$ is nearly
+singular (as at the Néel point, where $\theta_o$ is redundant) and the fixed step fails; the edges
+of the open chain lift that degeneracy.
+
+With an adaptive integrator (DOP853, `solve_ivp`), ring $N = 16$, $\bar\gamma$ over $[0, 10]$:
+
+| $\mu_3$ | rtol $10^{-6}$ | rtol $10^{-9}$ | min overlap of the two orbits | fixed step (wrong) |
+|---|---|---|---|---|
+| $-0.05$ | 0.0475 | 0.0475 | 1.000000 | 0.119 |
+| 0 | 0.0350 | 0.0350 | 1.000000 | 0.035 |
+| $+0.10$ | 0.0235 | 0.0238 | 0.999999 | 0.023 |
+| $+0.15$ | 0.0276 | 0.0277 | 0.999994 | 0.104 |
+
+$\mu_3 = 0.25$ did not finish in 15 minutes (stiff). On the ring the leakage is smallest between
+$\mu_3 = 0.10$ and $0.15$, where the revivals are best ($\mu_3 \approx 0.12$). The growth rates of
+$\Delta S$ on the ring computed earlier used the wrong orbits (through $S_\varphi$) and are
+discarded. Rule from now on: TDVP orbits on the ring use the adaptive integrator with a
+two-tolerance check.
+
+## 2026-12-18: smooth velocity, and phase 1 integration not converged at $N = 16$
+
+- `Chi2Family(reg=...)`: Tikhonov velocity $(G^2 + \lambda^2)\dot\theta = G b$,
+  $\lambda = \mathrm{reg}\cdot\mathrm{tr}\,G/2$; default `reg = 0` keeps phase 1 reproducible. New test
+  `test_chi2_reg.py`. With `reg = 1e-6` the adaptive integrator converges on the ring for every
+  $\mu_3$ (two tolerances agree, overlap 1.000000, a few seconds each).
+- Ring, $N = 16$, Néel, $\bar\gamma$ over $[0, 10]$ with `reg = 1e-6`:
+  $-0.10$: 0.0603, $-0.05$: 0.0475, $0$: 0.0350, $+0.05$: 0.0266, $+0.10$: 0.0244, $+0.15$: 0.0277,
+  $+0.20$: 0.0383. Minimum at $\mu_3 = 0.10$, near the best revivals. (`reg = 1e-4` shifts these
+  by up to 0.003: too strong.)
+- Uniqueness check, open chain $N = 16$, Néel: RK4 step 0.005 (least squares), RK4 0.01 and 0.005
+  with `reg = 1e-6`, and DOP853 at rtol $10^{-10}$ all give the same orbit to infidelity
+  $\le 10^{-11}$ ($\bar\gamma = 0.0553$). The orbit passes exactly through the mirrored Néel state at
+  $t = 2.38, 7.14$ and through Néel at $4.76, 9.52$. Only the phase 1 setting (RK4 step 0.01,
+  least squares) departs, at $t = 7.15$ (infidelity up to $3.8 \times 10^{-3}$,
+  $\bar\gamma = 0.0603$). My earlier convergence check was done at $N = 20$ only and missed this.
+- Consequence: amendment 2.5, robustness rerun of phase 1 with the converged orbit
+  (`run_phase1_robust.py`, smoke-tested at $N = 8, 10$).

@@ -2,7 +2,7 @@
 
 **Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`). Amendment 2.1 of the same day adds an
 exploratory pillar 4 (section 12); amendment 2.2 adds rules for exploration, hold-out data and
-reproducibility (sections 9.4 and 9.5); amendment 2.3 fixes how C0 and C1 combine initial states; amendment 2.4 fixes the analysis of H1.
+reproducibility (sections 9.4 and 9.5); amendment 2.3 fixes how C0 and C1 combine initial states; amendment 2.4 fixes the analysis of H1; amendment 2.5 fixes the robustness check of phase 1.
 None changes a confirmatory hypothesis or threshold.**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
@@ -393,6 +393,15 @@ Format: the date, what changed, why, and whether any confirmatory data had been 
   otherwise inconclusive. Pairs with $\alpha \in [1.5, 2.5]$ are reported as the incoherent
   picture. Data seen: $\bar\gamma$ of every state at $N = 20$ (logbook, phase 1 verdicts); no
   $t^{\mathrm{rep}}$.
+- **2026-12-18, version 2.5.** Robustness check of phase 1 (section 9.3), fixed before it is run. The
+  fixed-step integration of the $\chi = 2$ orbit used in phase 1 (RK4, step 0.01, least-squares
+  velocity) is not converged at $N = 16$ after $t \approx 7.1$ (infidelity $4 \times 10^{-3}$ to the
+  converged orbit, $\bar\gamma$ too large by 9 %), so the check of section 9.3 fails there. The
+  phase 1 data are recomputed with the orbit integrated by DOP853 (rtol $10^{-10}$, checked against
+  $10^{-8}$) and the smooth velocity of `Chi2Family(reg=1e-6)`, everything else unchanged
+  (`run_phase1_robust.py`), and analysed by the frozen scripts. Both sets of verdicts are reported;
+  where they differ, the converged one is the verdict of record. Data seen: the convergence test at
+  $N = 16$ (Néel) only; no robust phase 1 data.
 
 ## 12. Pillar 4 (exploratory): leakage as an effective Planck constant
 

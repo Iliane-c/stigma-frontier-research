@@ -17,6 +17,10 @@ i.e.  G θ̇ = b,  G_ij = Re <∂_i ψ_⊥|∂_j ψ_⊥>,  b_j = Im <∂_j ψ_�
 At the Néel point ∂_o ψ = 0 (exciting an odd site requires both even neighbours in the ground
 state), so G is singular and we solve by least squares. The residual r of this projection is
 the "leakage" out of the family (method `leakage`).
+Near such points the least-squares cut-off makes θ̇ jump, which stalls adaptive integrators. With
+reg > 0 the velocity is the Tikhonov solution (G² + λ²) θ̇ = G b, λ = reg · tr(G) / 2, which is
+smooth; it differs from the least-squares one by O((λ/σ)²) where the singular values σ of G are
+much larger than λ. reg = 0 (default) keeps the least-squares solution used in phase 1.
 Derivatives are exact (product rule), checked against finite differences in the tests.
 """
 
@@ -25,8 +29,9 @@ import numpy as np
 
 
 class Chi2Family:
-    def __init__(self, N, pbc=True, mu3=0.0):
+    def __init__(self, N, pbc=True, mu3=0.0, reg=0.0):
         self.N = N
+        self.reg = reg
         self.H, self.states, self.index = exact.hamiltonian(N, pbc, mu3)
         bits = np.array([[(s >> j) & 1 for j in range(N)] for s in self.states])
         even, odd = bits[:, 0::2], bits[:, 1::2]
@@ -76,7 +81,11 @@ class Chi2Family:
         Hpsi = self.H @ psi
         G = np.array([[np.real(x.conj() @ y) for y in T] for x in T])
         b = np.array([np.imag(x.conj() @ Hpsi) for x in T])
-        v = np.linalg.lstsq(G, b, rcond=1e-10)[0]
+        if self.reg > 0:
+            lam = self.reg * np.trace(G) / 2
+            v = np.linalg.solve(G @ G + lam**2 * np.eye(2), G @ b)
+        else:
+            v = np.linalg.lstsq(G, b, rcond=1e-10)[0]
         gamma = np.linalg.norm(v[0] * T[0] + v[1] * T[1] + 1j * Hpsi) / np.sqrt(self.N)
         return psi, T, v, float(gamma)
 
