@@ -165,3 +165,36 @@ for $N = 12, 16, 20$ at equal time.
 by a factor of order $N$. The natural target is a local version, $\sum_{i>2}\lambda_i \le C\,\Lambda^2$
 with $C$ independent of $N$, to be proved with a Lieb-Robinson argument (only the leakage inside the
 light cone of the cut matters). Added to the research plan as conjecture C1.
+
+## 2026-12-18: Leakage accumulates incoherently; local complexity starts after a delay
+
+Exploratory (before the freeze), from `results/leakage_bound.npz` (orbit from Néel, open chain,
+$N = 12, 16, 20$, $t \le 10$). Question: do the leaked pieces add up coherently, as in the bound
+$\lVert\psi - \varphi\rVert \le \sqrt{N}\Lambda$ (deviation growing like $\Lambda^2 \propto t^2$), or
+incoherently, like a decay governed by Fermi's golden rule (deviation growing like
+$\int_0^t \gamma^2 \propto t$)?
+
+**Global deviation: incoherent.** The squared distance to the orbit grows like $t^{0.9}$ for
+$t \ge 1$, the same exponent as $\int_0^t \gamma^2$ ($0.90$ to $0.97$), not as $\Lambda^2$
+($1.85$ to $1.95$). Quantitatively,
+
+```math
+\lVert \psi(t) - \varphi(t) \rVert^2 \;\approx\; N \int_0^t \gamma(s)^2 \, ds ,
+```
+
+with a ratio between $0.83$ and $1.04$ for the three sizes at $t = 2, 4.75, 7, 10$. The implicit
+correlation time of the leaked pieces is of order $1/\Omega$. The rigorous bound is therefore
+loose by a factor that grows with time; it remains valid.
+
+**Local complexity: delayed onset.** The weight beyond rank 2 at the central cut grows very
+steeply at first (log-log slope about $11$ for $t \in [0.3, 1]$, about $5.3$ for $t \in [1, 4]$),
+then like $t^{1.75}$ for $t \in [4, 10]$, identically for the three sizes. For $t \ge 2$,
+$w_2 / \Lambda^2$ stays between $0.13$ and $0.37$ (a factor of about 2 in time), so the local bound
+C1 holds with $C \approx 0.4$ in this range, but $w_2$ is not a function of $\Lambda$ alone before
+$t \approx 2$: correlations need time to build up across the cut.
+
+**What it changes.** (1) The natural variable for the global deviation is the incoherent leakage
+$\int \gamma^2$, which gives a simple law (hypothesis C0 in the plan). (2) C1 remains a bound, not
+an equality. (3) The frontier law H1 must be measured after the onset, which is why the
+representability frontier is tested at $\chi_{\max} \ge 2$ only for times beyond the first
+half-period.

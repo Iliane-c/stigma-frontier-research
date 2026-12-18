@@ -120,11 +120,13 @@ misses. Our frontier of simulability is then a many-body Ehrenfest time:
 - consequence (H1): the time at which a description of fixed size fails scales as $1/\bar\gamma$,
   the analogue of the Ehrenfest time.
 
-**An open question that decides the form of the law.** Do the leaked pieces add up coherently (the
+**Coherent or incoherent leakage: first answer.** Do the leaked pieces add up coherently (the
 deviation grows like $t^2$, as in our worst-case bound) or incoherently, like a decay governed by
-Fermi's golden rule (the deviation grows like $t$)? The return fidelities from Néel at $N = 22$
-(0.64, 0.44, 0.28, 0.17 at the first four revivals) fall by a roughly constant factor per period,
-which hints at incoherent accumulation. This is tested first in phase 1.
+Fermi's golden rule (the deviation grows like $t$)? Our exact data from Néel answer: incoherently.
+The squared distance to the orbit follows $N\int_0^t \gamma^2$ within 20 % for $N = 12, 16, 20$
+and $2 \le t \le 10$ (logbook, 2026-12-18). The complexity at a cut starts after a short delay and
+then grows like $t^{1.75}$. This makes the decoherence analogy concrete: the orbit decays into its
+own leakage at a golden-rule rate.
 
 ## 4. What we keep from the other approaches
 

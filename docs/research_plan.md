@@ -66,6 +66,9 @@ From `docs/logbook.md`, open chain, orbit from Néel:
 5. The discarded weight at the central cut does not depend on $N$ at equal time and lies between
    $0.20\,\Lambda^2$ and $0.32\,\Lambda^2$ at $t = 2, 4.75, 10$ for $N = 12, 16, 20$, with a weak
    increase with $N$ (a power law in $N$ between $N = 12$ and $20$ gives exponents between $0.36$ and $0.50$, depending on the time point).
+6. Leakage accumulates incoherently: $\lVert\psi - \varphi\rVert^2 \approx N\int_0^t \gamma^2$ (ratio
+   $0.83$ to $1.04$ for $N = 12, 16, 20$ and $2 \le t \le 10$), while $w_2$ starts after a delay
+   and then grows like $t^{1.75}$ (logbook, 2026-12-18).
 
 ## 3. Definitions
 
@@ -131,6 +134,24 @@ magic is $\log_2\big(L_L / 2^{\lfloor \log_2 L_L \rfloor}\big)$, nonzero for $L 
 (Bugeaud, Mignotte and Siksek 2006). It stays below 1 bit and is not a driver of simulation cost.
 
 ## 5. Pillar 1: the local bound (theory, with a numerical test)
+
+### C0: the global deviation follows the incoherent leakage
+
+**Statement.** The leaked pieces add up incoherently, as in a decay governed by Fermi's golden rule:
+
+```math
+\lVert \psi(t) - \varphi(t) \rVert^2 \;=\; \kappa\, N \int_0^t \gamma(s)^2\, ds ,
+```
+
+with $\kappa$ of order 1 and independent of $N$ and of the initial state.
+
+- **Prediction** *(proposed)*. Over family A and family B, for $t \in [2, 10]$, the fitted
+  $\kappa$ lies in $[0.6, 1.4]$ for every initial state, with a spread across states below a factor 1.5.
+- **Refuted if** $\kappa$ varies by more than a factor 2 across initial states, or if the
+  log-log slope of the left-hand side differs from that of $\int \gamma^2$ by more than $0.3$.
+- Pilot result 6 is the Néel case only; the confirmatory test is across states and deformations.
+- **Theory.** Derive $\kappa$ from the time correlation of the leakage vector
+  $\dot\varphi + iH\varphi$ along the orbit (a golden-rule estimate).
 
 ### C1: leakage bounds the complexity at a cut, independently of $N$
 
