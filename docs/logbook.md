@@ -379,3 +379,22 @@ point $t = 2.4$ gives results identical to Néel in every column of the C0 table
 brings the orbit to the shifted Néel state, its mirror image. Families A and B thus hold 15
 distinct physical situations, not 18, and the leakage depends on the chart at singular points. To be fixed in
 any later amendment: drop $\theta_o$ offsets at $\theta_e = \pi/2$.
+
+## 2026-12-18: exploratory, leading-order onset law and size independence of $t^{\mathrm{rep}}$
+
+- The onset coefficient is local: for Néel $a = 7.7058 \times 10^{-6}$ already at $N = 10$
+  ($7.7056 \times 10^{-6}$ at $N = 8$).
+- The leading term alone does not predict $t^{\mathrm{rep}}$: $t_{\mathrm{pred}} = (\varepsilon/a)^{1/2m}$
+  against measured gives $R^2 = 0.27$ ($\varepsilon = 10^{-4}$) and $0.03$ ($10^{-3}$) over the 18
+  states. $t^{\mathrm{rep}} \approx 1$ to $2$ lies beyond the range where one term dominates; e.g.
+  the orbit point $t = 2.4$, close to the mirrored Néel state, starts as $t^6$ with
+  $a \approx 3 \times 10^{-12}$ and crosses over to $t^{12}$.
+- $t^{\mathrm{rep}}(\chi_{\max} = 2)$ is identical for $N = 12$ to $22$ for every state (spread 0 at
+  $\varepsilon = 10^{-4}$, at most 0.05 at $10^{-3}$); for $\chi_{\max} = 4, 8$ the median spread is
+  0.05 to 0.33 and the largest 2.2. $w_2(t)$ at $N$ departs from $N = 22$ by more than 1 % only
+  after $t \approx 3$ ($N = 12$) to $7$ ($N = 16$) for Néel.
+- Assessment: this size independence is what Lieb-Robinson bounds lead one to expect for a local
+  quantity at early times; it is a useful check, not a new result. The frontier defined at
+  $\varepsilon = 10^{-4}, 10^{-3}$ and small $\chi_{\max}$ sits in the early, local regime, where
+  leakage is not the controlling quantity. A test of the leakage picture needs a frontier set in
+  the late regime (larger $\chi_{\max}$, or growth rates over $t \in [4, 10]$).
