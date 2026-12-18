@@ -303,3 +303,45 @@ six pairs $(\chi_{\max}, \varepsilon)$). `analyze_h1.py` implements it and is te
 data only: it recovers $\alpha = 1.00 \pm 0.03$ (verdict supported) and $\alpha = 1.97 \pm 0.03$
 (verdict refuted) from data built with $\alpha = 1$ and $2$. It has not been run on
 `results/phase1.npz`.
+
+## 2026-12-18: H1 confirmatory verdict
+
+Run of `analyze_h1.py` from commit `3924501` (tag `plan-v2.4`, clean tree) on `results/phase1.npz`
+(same sha256 as above). Verdicts: `results/h1_verdicts.json`.
+
+| $\chi_{\max}$ | $\varepsilon$ | crossing | $\alpha$ | $R^2$ | pair |
+|---|---|---|---|---|---|
+| 2 | $10^{-4}$ | 18/18 | 1.82 | 0.53 | fails |
+| 2 | $10^{-3}$ | 18/18 | 1.09 | 0.19 | fails |
+| 4 | $10^{-4}$ | 18/18 | 0.90 | 0.40 | fails |
+| 4 | $10^{-3}$ | 18/18 | 0.25 | 0.03 | fails |
+| 8 | $10^{-4}$ | 18/18 | 0.42 | 0.14 | fails |
+| 8 | $10^{-3}$ | 14/18 | 0.51 | 0.67 | neither |
+
+**H1 refuted** (5 of 6 pairs fail, mostly by $R^2 < 0.6$): the mean leakage rate $\bar\gamma$ does
+not predict the representability time across states. Design weakness, noted for the paper:
+$\bar\gamma$ spans less than a factor 2 (0.049 to 0.089) over the 18 states, which gives a power-law
+fit little leverage. Next, exploratory: does the cumulative leakage $\Lambda(t)$, which C1 ties to
+$w_2$, predict $t^{\mathrm{rep}}$?
+
+## 2026-12-18: exploratory, does $\Lambda(t)$ predict $t^{\mathrm{rep}}$?
+
+$N = 20$, phase 1 data. With $C = 0.544$ (worst case of C1 at $N = 20$), the guaranteed time
+$t_g$ is the first time with $C\Lambda(t)^2 > \varepsilon$.
+
+- The bound holds for every state and pair: $t^{\mathrm{rep}} \ge t_g$. For $\chi_{\max} = 2$ this is
+  close to circular ($C$ comes from the same data); for $\chi_{\max} = 4, 8$ it follows from
+  $w_\chi \le w_2$.
+- The bound is loose ($t^{\mathrm{rep}}/t_g$ from 2.1 to 7.2 at $\chi_{\max} = 2$,
+  $\varepsilon = 10^{-4}$; up to 50 at $\chi_{\max} = 8$) and does not order the states
+  (Spearman 0.46 at best for $\chi_{\max} = 2$, near 0 for $\chi_{\max} = 4, 8$).
+- At these tolerances $t^{\mathrm{rep}}(\chi_{\max} = 2, \varepsilon = 10^{-4})$ lies between 0.55
+  and 1.8, inside the delayed-onset window of pilot result 6 where $w_2$ grows like $t^{11}$, much
+  faster than $\Lambda^2 \propto t^2$. Reading: with $\varepsilon = 10^{-4}$ to $10^{-3}$ the frontier
+  probes the onset of $w_2$, which is set by how leakage reaches the cut, not by how much has
+  leaked. The leakage-driven regime ($w_2 \propto t^{1.75}$) starts later.
+- $\mu_3 \ge 0.15$ cross early ($t^{\mathrm{rep}} \approx 0.55$) although their revivals are among
+  the best: the deformation is itself a longer-range term that creates rank above 2 at the cut
+  directly.
+
+Open question this raises: what sets the onset time of $w_2$ at a cut?
