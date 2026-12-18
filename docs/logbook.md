@@ -237,3 +237,10 @@ Key point noted while writing it: squeezing does not change the TDVP orbit, so i
 $\bar\gamma$; it changes the initial fluctuations. H5b therefore tests the growth rate of the
 deviation and $t_E$, not $\bar\gamma$. Next: implement `spin_s.py` and the squeezed state, then a
 small-$N$ pilot.
+
+## 2026-12-18: amendment 2.2, rigour rules
+
+Hold-out set defined ($N = 24$, random seeds 6 to 10, family A' with offsets $\pm 0.1$,
+$\mu_3 \in \{0.025, 0.075, 0.125\}$) and enforced by `rigor.require_access`: computing it needs
+`STIGMA_CONFIRMATORY=<plan tag>` and a clean working tree. Results now store provenance through
+`rigor.save_npz`. None of the hold-out data has been computed.

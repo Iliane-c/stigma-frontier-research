@@ -1,7 +1,8 @@
 # STIGMA: research plan
 
 **Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`). Amendment 2.1 of the same day adds an
-exploratory pillar 4 (section 12) and changes nothing in sections 1 to 10 that is confirmatory.**
+exploratory pillar 4 (section 12); amendment 2.2 adds rules for exploration, hold-out data and
+reproducibility (sections 9.4 and 9.5). Neither changes a confirmatory hypothesis.**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
 computation is run. After that, the research question, hypotheses, thresholds and analysis below
@@ -301,6 +302,36 @@ resamples). The thresholds above are the only tests; every other number is descr
 - Results hold for both values of $\varepsilon$ and for the two central cuts.
 - Clifford search: 720 gates and 20 classes give the same result to $10^{-8}$.
 
+### 9.4 Exploration and hold-out data
+
+Exploration is free, but it is never allowed to confirm itself.
+
+- **Hold-out set.** The following data are not computed during exploration:
+  size $N = 24$; random blockaded product states with seeds 6 to 10; family A', the four points
+  with offsets $(\Delta\theta_e, \Delta\theta_o) \in \{-0.1, 0.1\}^2$ around Néel; and
+  $\mu_3 \in \{0.025, 0.075, 0.125\}$. The list lives in `reference_python/rigor.py`, whose
+  `require_access` refuses to compute them unless the run is confirmatory (below).
+- **Promotion.** An exploratory finding becomes a hypothesis only through a dated amendment that
+  states the prediction, the threshold and the refutation criterion, committed and tagged before
+  the hold-out data are computed. It is then tested on the hold-out set only. A finding that fails
+  there is reported as a failed prediction.
+- **Exploratory log.** Every exploratory analysis gets a logbook entry, including those that show
+  nothing. The paper reports how many exploratory analyses were run.
+- **No moving thresholds.** A threshold is never changed after the data it applies to have been
+  seen. A changed threshold is a new hypothesis, tested on new data.
+- **C0, C1, H1, H2** keep the data of sections 5, 6 and 8, which are not hold-out.
+
+### 9.5 Reproducibility
+
+- A confirmatory run needs `STIGMA_CONFIRMATORY=<plan tag>` and a clean working tree, so that the
+  exact code is in git. Every result file stores its provenance (commit, dirty flag, script, date,
+  versions) through `rigor.save_npz`.
+- Before a confirmatory run, the code it uses has passing tests against an independent
+  construction (dense matrices, known analytic limits or published values).
+- Every confirmatory number is recomputed independently in Julia before publication; a
+  disagreement beyond the stated tolerance blocks the result until explained.
+- Each figure in the paper is produced by one committed script from stored result files.
+
 ## 10. Possible outcomes and the paper each one gives
 
 | Outcome | Paper |
@@ -335,6 +366,10 @@ Format: the date, what changed, why, and whether any confirmatory data had been 
   classical orbits exist in local spin chains (Pizzi et al. 2025), and the many-body Ehrenfest time
   is only understood for chaotic collective systems, where it grows as $\ln N$. Nothing in C0, C1,
   H1 or H2 changed. Data seen: none for pillar 4.
+- **2026-12-18, version 2.2.** Added sections 9.4 (exploration, hold-out set, promotion of
+  findings) and 9.5 (reproducibility), enforced by `reference_python/rigor.py`. Reason: the project
+  will explore many directions, and findings born in exploration must be confirmed on data that
+  were not seen. No hold-out data had been computed.
 
 ## 12. Pillar 4 (exploratory): leakage as an effective Planck constant
 
