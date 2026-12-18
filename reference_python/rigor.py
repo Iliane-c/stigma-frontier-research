@@ -24,7 +24,8 @@ HOLDOUT_MU3 = (0.025, 0.075, 0.125)
 
 
 def _git(*args):
-    r = subprocess.run(["git", *args], capture_output=True, text=True)
+    # --no-optional-locks: a read-only query must never leave a stale .git/index.lock behind
+    r = subprocess.run(["git", "--no-optional-locks", *args], capture_output=True, text=True)
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
@@ -52,6 +53,18 @@ def require_access(**params):
         raise PermissionError(f"plan tag {tag!r} does not exist")
     if _git("status", "--porcelain"):
         raise PermissionError("hold-out data needs a clean working tree: commit first")
+
+
+def require_confirmatory():
+    """Raise unless this is a confirmatory run: existing plan tag and a clean working tree."""
+    tag = os.environ.get("STIGMA_CONFIRMATORY", "")
+    if not tag:
+        raise PermissionError("confirmatory run: set STIGMA_CONFIRMATORY=<plan tag>")
+    if not _git("tag", "--list", tag):
+        raise PermissionError(f"plan tag {tag!r} does not exist")
+    if _git("status", "--porcelain"):
+        raise PermissionError("confirmatory run needs a clean working tree: commit first")
+    return tag
 
 
 def provenance():

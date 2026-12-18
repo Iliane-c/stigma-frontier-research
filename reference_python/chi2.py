@@ -17,7 +17,7 @@ i.e.  G θ̇ = b,  G_ij = Re <∂_i ψ_⊥|∂_j ψ_⊥>,  b_j = Im <∂_j ψ_�
 At the Néel point ∂_o ψ = 0 (exciting an odd site requires both even neighbours in the ground
 state), so G is singular and we solve by least squares. The residual r of this projection is
 the "leakage" out of the family (method `leakage`).
-Derivatives are central finite differences: slow but transparent.
+Derivatives are exact (product rule), checked against finite differences in the tests.
 """
 
 import exact
@@ -34,57 +34,60 @@ class Chi2Family:
         self.n1e, self.n0e = even.sum(1), (1 - even).sum(1)
         self.n1o, self.n0o = odd.sum(1), (1 - odd).sum(1)
 
+    def _amplitudes(self, th):
+        """Unnormalized amplitudes a and their derivatives ∂_e a, ∂_o a (product rule).
+
+        On a sublattice, f = cos^n0 (-i sin)^n1 depends only on the counts n0, n1 ≤ N, so the
+        powers are read from small tables instead of being computed for every configuration.
+        """
+        k = np.arange(self.N + 2)
+
+        def factor(x, n0, n1):
+            c, s = np.cos(x) ** k, np.sin(x) ** k
+            phase = np.array([1, -1j, -1, 1j])[n1 % 4]  # (-i)^n1
+            f = phase * c[n0] * s[n1]
+            df = phase * (n1 * c[n0 + 1] * s[n1 - 1] - n0 * c[n0 - 1] * s[n1 + 1])
+            return f, df
+
+        fe, dfe = factor(th[0], self.n0e, self.n1e)
+        fo, dfo = factor(th[1], self.n0o, self.n1o)
+        return fe * fo, dfe * fo, fe * dfo
+
     def state(self, th):
         """Normalized vector ψ(θ_e, θ_o) in the constrained basis."""
-        te, to = th
-        amp = (
-            np.cos(te) ** self.n0e
-            * (-1j * np.sin(te)) ** self.n1e
-            * np.cos(to) ** self.n0o
-            * (-1j * np.sin(to)) ** self.n1o
-        )
-        return amp / np.linalg.norm(amp)
+        a = self._amplitudes(th)[0]
+        return a / np.linalg.norm(a)
 
     def energy(self, th):
         psi = self.state(th)
         return float(np.real(psi.conj() @ (self.H @ psi)))
 
-    def tangent(self, th, h=1e-6):
-        """Derivatives ∂_e ψ and ∂_o ψ by central differences."""
-        out = []
-        for i in range(2):
-            dp = np.array(th, float)
-            dm = np.array(th, float)
-            dp[i] += h
-            dm[i] -= h
-            out.append((self.state(dp) - self.state(dm)) / (2 * h))
-        return out
+    def flow(self, th):
+        """Everything at one point of the family, from a single evaluation of the amplitudes.
 
-    def _projected(self, th):
-        psi = self.state(th)
-        T = [d - (psi.conj() @ d) * psi for d in self.tangent(th)]
+        Returns ψ, the tangent vectors ∂_e ψ, ∂_o ψ (projected orthogonally to ψ), the McLachlan
+        velocity θ̇ (G θ̇ = b, least squares since G is singular at Néel) and the leakage rate
+        γ = || Σ_j θ̇_j ∂_j ψ + i H ψ || / √N  (research plan, section 3.1).
+        """
+        a, da_e, da_o = self._amplitudes(th)
+        norm = np.linalg.norm(a)
+        psi = a / norm
+        T = [(d - (psi.conj() @ d) * psi) / norm for d in (da_e, da_o)]
         Hpsi = self.H @ psi
-        E = float(np.real(psi.conj() @ Hpsi))
-        return psi, T, Hpsi, E
+        G = np.array([[np.real(x.conj() @ y) for y in T] for x in T])
+        b = np.array([np.imag(x.conj() @ Hpsi) for x in T])
+        v = np.linalg.lstsq(G, b, rcond=1e-10)[0]
+        gamma = np.linalg.norm(v[0] * T[0] + v[1] * T[1] + 1j * Hpsi) / np.sqrt(self.N)
+        return psi, T, v, float(gamma)
+
+    def tangent(self, th):
+        return self.flow(th)[1]
 
     def velocity(self, th):
-        psi, T, Hpsi, E = self._projected(th)
-        G = np.array([[np.real(a.conj() @ b) for b in T] for a in T])
-        b = np.array([np.imag(a.conj() @ Hpsi) for a in T])
-        return np.linalg.lstsq(G, b, rcond=1e-10)[0]
+        return self.flow(th)[2]
 
     def leakage(self, th):
-        """Leakage rate γ = || Σ_j θ̇_j ∂_j ψ + i H ψ || / √N  (research plan v2.0, section 3.1).
-
-        This is the literature convention (a norm, not squared), per site. It is the part of the
-        Schrödinger velocity that the family cannot follow. On this family ⟨ψ|∂_j ψ⟩ = 0 and
-        ⟨H⟩ = 0, so this residual equals the McLachlan residual minimized by `velocity`.
-        """
-        psi = self.state(th)
-        d = self.tangent(th)
-        v = self.velocity(th)
-        r = v[0] * d[0] + v[1] * d[1] + 1j * (self.H @ psi)
-        return float(np.linalg.norm(r)) / np.sqrt(self.N)
+        return self.flow(th)[3]
 
 
 def rk4(f, y0, dt, n):

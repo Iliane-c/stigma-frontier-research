@@ -244,3 +244,18 @@ Hold-out set defined ($N = 24$, random seeds 6 to 10, family A' with offsets $\p
 $\mu_3 \in \{0.025, 0.075, 0.125\}$) and enforced by `rigor.require_access`: computing it needs
 `STIGMA_CONFIRMATORY=<plan tag>` and a clean working tree. Results now store provenance through
 `rigor.save_npz`. None of the hold-out data has been computed.
+
+## 2026-12-18: phase 1 code, before the confirmatory run
+
+Amendment 2.3 fixes how C0 and C1 combine initial states (worst case over states for C1).
+`run_phase1.py` computes the data of C0, C1 and H1 for the 18 states of families A and B,
+$N = 12$ to $22$; `analyze_phase1.py` applies the frozen thresholds. Both are committed before the
+run. Smoke test at $N = 8, 10$: the pipeline runs end to end (its verdicts mean nothing at these
+sizes).
+
+Speed-up of `chi2.py` before the run: exact derivatives (product rule) instead of finite
+differences, powers read from small tables (they depend only on the counts of excited sites), and
+one `flow` method that evaluates the amplitudes once per point. The orbit and $\gamma$ agree with
+the previous version to $10^{-6}$ in $\theta$ and $1.5 \times 10^{-10}$ in $\gamma$
+($N = 16, 20$, $\mu_3 = 0, 0.1$); a new test checks the derivatives against finite differences.
+One orbit with $\gamma$ up to $T = 10$: 14 s before, 4 s now at $N = 20$; 10 s at $N = 22$.

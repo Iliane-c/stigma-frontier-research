@@ -2,7 +2,8 @@
 
 **Version 2.0, frozen on 2026-12-18 (git tag `plan-v2.0`). Amendment 2.1 of the same day adds an
 exploratory pillar 4 (section 12); amendment 2.2 adds rules for exploration, hold-out data and
-reproducibility (sections 9.4 and 9.5). Neither changes a confirmatory hypothesis.**
+reproducibility (sections 9.4 and 9.5); amendment 2.3 fixes how C0 and C1 combine initial states.
+None changes a confirmatory hypothesis or threshold.**
 
 Freezing means that this file is committed and tagged `plan-v2.0` in git *before* any confirmatory
 computation is run. After that, the research question, hypotheses, thresholds and analysis below
@@ -370,6 +371,16 @@ Format: the date, what changed, why, and whether any confirmatory data had been 
   findings) and 9.5 (reproducibility), enforced by `reference_python/rigor.py`. Reason: the project
   will explore many directions, and findings born in exploration must be confirmed on data that
   were not seen. No hold-out data had been computed.
+- **2026-12-18, version 2.3.** Clarifications fixed before any confirmatory run, because the frozen
+  text left them open. C1: $R(N)$ is the worst case over the initial states of families A and B
+  and over the sampled times, $R(N) = \max_{\text{states}} \max_{t \in [0.5, 10]} w_2/\Lambda^2$,
+  since the bound claims one constant for all states; $\beta$ per state is reported as
+  descriptive. C0: the refutation by log-log slopes applies if the slopes differ by more than
+  $0.3$ for any initial state; a result that is neither supported nor refuted is reported as
+  inconclusive. Family A orbit points are taken on the $\mu_3 = 0$ Néel orbit at the same $N$;
+  family B shares its $\mu_3 = 0$ member with the Néel state of family A (18 distinct states).
+  The confirmatory code (`run_phase1.py`, `analyze_phase1.py`) is committed with this amendment,
+  before any confirmatory data exist. Data seen: a smoke test at $N = 8, 10$ only.
 
 ## 12. Pillar 4 (exploratory): leakage as an effective Planck constant
 

@@ -20,6 +20,18 @@ def test_velocity_minimizes_residual():
         assert res(v + np.array(dv)) >= best - 1e-12
 
 
+def test_tangent_matches_finite_differences():
+    """Exact derivatives agree with central differences, at a generic point and at Néel."""
+    fam = Chi2Family(10, pbc=False, mu3=0.1)
+    for th in ([1.2, 0.4], [np.pi / 2, 0.0]):
+        h = 1e-6
+        for i, d in enumerate(fam.tangent(th)):
+            e = np.zeros(2)
+            e[i] = h
+            fd = (fam.state(np.add(th, e)) - fam.state(np.subtract(th, e))) / (2 * h)
+            assert np.linalg.norm(d - fd) < 1e-7
+
+
 def test_bound_holds():
     """|| ψ(t) - φ(t) || ≤ √N Λ(t) along the orbit from Néel, N = 10, t ≤ 3."""
     N, dt, n = 10, 0.01, 300
@@ -34,5 +46,6 @@ def test_bound_holds():
 
 if __name__ == "__main__":
     test_velocity_minimizes_residual()
+    test_tangent_matches_finite_differences()
     test_bound_holds()
     print("all leakage tests pass")
