@@ -517,3 +517,73 @@ from the forbidden point ($\max_p\lvert\cos\theta_p\rvert \ge 0.43$, against 0 t
 just small at that size. The guard now tests $\max_p\lvert\cos\theta_p\rvert > 0.05$. These
 observations are turned into hypothesis H6 (amendment 2.6), to be tested on the hold-out $\mu_3$
 and on the new size $N = 20$.
+
+## 2026-12-18: H6 confirmatory verdict, inconclusive
+
+Run from commit `69df6ff` (tag `plan-v2.6`, clean tree), 30 runs, none failed, 10 minutes. Data
+`results/h6/ring.npz`, verdict `results/h6/h6_verdict.json`.
+
+**H6 inconclusive:** 73 of 93 pairs concordant, $C = 0.785$ (supported at $C \ge 0.8$, refuted at
+$C < 0.6$). The threshold is not moved.
+
+Ring, $N = 20$: $g_{\mathrm{late}}$ / growth of $\Delta S$:
+$-0.10$: 0.0559 / 0.159; $-0.05$: 0.0435 / 0.144; $+0.20$: 0.0392 / 0.092; $0$: 0.0319 / 0.106;
+$+0.15$: 0.0285 / 0.023; $+0.025$: 0.0277 / 0.081; $+0.125$: 0.0254 / 0.0072; $+0.05$: 0.0248 / 0.055;
+$+0.10$: 0.0238 / 0.012; $+0.075$: 0.0235 / 0.030. $g_{\mathrm{late}}$ is identical at $N = 16, 18,
+20$; the growth of $\Delta S$ changes by at most 25 % between them.
+
+Exploratory reading: far from the optimum the leakage orders complexity growth well; between
+$\mu_3 = 0.05$ and $0.15$ the leakage barely changes (0.0235 to 0.0285) while the growth of $\Delta S$
+changes eightfold, and the two minima differ ($\mu_3 \approx 0.075$ for leakage, $0.125$ for
+complexity). Nearly all discordant pairs lie there. A single leakage number is too coarse near the
+optimum; which fluctuations leak, not only how much, seems to matter. This motivates pillar 2.
+
+## 2026-12-21: state of the art rewritten; first exploratory test of the linearized theory
+
+**State of the art.** `docs/state_of_the_art.md` rewritten for a reader with a first course in
+quantum mechanics: glossary (section 0), every technical word explained at first use, same claims and
+same references (70 cited keys, all in the reference list), our results updated (C1, C0, H1, H6),
+pillar 4 references added, reading status updated.
+
+**Linearized theory, exploratory** (`linear.py`). $\delta(t) = \sum_a c_a O_a\varphi(t)$ with
+$O_a \in \{n_j, \sigma^+_j, \sigma^-_j\}$ ($3N$ operators), McLachlan projection of
+$\dot\delta = -iH\delta - r$, RK4 step 0.005. Néel, open chain, against exact evolution:
+
+| $t$ | $1-F(\varphi)$ | $1-F(\psi_{\mathrm{lin}})$ | $w_2$ exact | $w_2$ lin | $\Delta S$ exact | $\Delta S$ lin |
+|---|---|---|---|---|---|---|
+| 0.6 ($N=12$) | $2.9\times10^{-3}$ | $4.3\times10^{-6}$ | $9.9\times10^{-9}$ | $1.5\times10^{-6}$ | $-0.0082$ | $-0.0082$ |
+| 1.0 ($N=12$) | $2.8\times10^{-2}$ | $4.8\times10^{-4}$ | $2.0\times10^{-6}$ | $1.7\times10^{-4}$ | $-0.0182$ | $-0.0163$ |
+| 2.0 ($N=12$) | 0.149 | 0.041 | $4.5\times10^{-3}$ | $9.6\times10^{-3}$ | 0.085 | 0.118 |
+| 2.0 ($N=16$) | 0.170 | 0.055 | $4.6\times10^{-3}$ | $1.1\times10^{-2}$ | 0.085 | 0.126 |
+
+- The linear correction captures most of what the orbit misses at early times: the infidelity drops
+  by a factor 60 to 700 up to $t = 1$, and $\Delta S$ is right to 10 % up to $t = 1$.
+- $w_2$ is overestimated at early times (100 times at $t = 1$): the exact $w_2$ starts as $t^{12}$
+  (onset law, 2026-12-18), the linear state does not reproduce the cancellations that delay it.
+  Between $t = 1.6$ and $2.2$, $w_2$ is overestimated by a factor 1.5 to 12 and $\Delta S$ by 25 % to
+  100 %.
+- At $t \approx 2.4$, when the orbit passes through the mirrored Néel state (a singular point of the
+  family), the linear state breaks down ($1 - F$ jumps to 0.95). Writing $\delta = B c$ fails when
+  the basis $B = \{O_a\varphi\}$ loses rank. Next: evolve $\delta$ as a vector projected onto the
+  excitation space at each step, which does not depend on a basis.
+
+## 2026-12-21: projected linearized theory, and the need for pair excitations
+
+`linear.evolve_projected` keeps $\delta$ as a vector, takes a midpoint step of
+$\dot\delta = -iH\delta - r$ and projects it on $\mathrm{span}\{O_a\varphi\}$ through a rank-revealing
+SVD, so no basis has to stay regular. Néel, open chain, $t \le 6$; step 0.005 against 0.0025 differ by
+$4 \times 10^{-4}$.
+
+- No breakdown at the singular points any more; $1 - F$ to the exact state is reduced by a factor 60
+  to 700 up to $t = 1$, and by 1.5 to 3 afterwards.
+- At each passage of the orbit through the mirrored Néel state ($t \approx 2.4$) and Néel
+  ($t \approx 4.8$), the predicted entanglement drops abruptly ($N = 16$: $\Delta S$ from 0.134 to
+  0.057 at $t = 2.4$, from 0.298 to 0.070 at $t = 4.8$; exact: 0.100 to 0.104, 0.246 to 0.251). Néel
+  and its mirror are product states: single-site excitations of a product state carry no
+  entanglement, so the projection erases what had been built. This is a limit of first-order
+  (single-excitation) theory, not a numerical defect. Spin-wave theories create fluctuations in
+  pairs; pair excitations are the natural next step.
+- Relevance to H2 (frozen in v2.0 for single excitations, family A, $N = 20, 22$): on these
+  exploratory runs (Néel, $N = 12, 16$) the error on $\Delta S$ exceeds 25 % from $t \approx 1.2$,
+  where $\Lambda \approx 0.07 \le 0.3$. H2 has not been tested; the amendment that prepares its test
+  must disclose these runs.

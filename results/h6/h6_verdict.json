@@ -1,0 +1,16 @@
+{
+  "provenance": {
+    "commit": "69df6ff70a1755e21017a7a968cddf9b9d2874f5",
+    "dirty": false,
+    "script": "run_h6.py",
+    "date_utc": "2026-12-18T17:58:12+00:00",
+    "confirmatory": "plan-v2.6",
+    "python": "3.10.12",
+    "numpy": "2.2.6"
+  },
+  "concordant": 73,
+  "tested": 93,
+  "C": 0.7849462365591398,
+  "failed_runs": 0,
+  "verdict": "inconclusive"
+}
