@@ -437,7 +437,7 @@ conjecture that the leakage rate plays this role:
 If this is right, every way of making the scar more classical acts through leakage, and the time
 at which the state stops following the orbit is a single function of the leakage rate.
 
-### Three independent knobs
+### 3 independent knobs
 
 1. **Hamiltonian deformation.** Family B ($\mu_3$, section 8). Changes the dynamics.
 2. **Squeezed initial states.** Changes the initial fluctuations, not the orbit. With the Néel state
